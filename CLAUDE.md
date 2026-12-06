@@ -120,6 +120,8 @@ Se in futuro si sostituisce `assets/index-*.js` con una nuova build di Manus, ri
     → `onClick:()=>{w(I)}` (selezionare un Paese dall'elenco non fa più saltare la pagina).
 12. **Passo dello zoom +/−:** i pulsanti erano `rt(X+.5)` / `rt(X-.5)` (±50% a clic) → `rt(X+.1)` / `rt(X-.1)`
     (±10% a clic, ingrandimento/riduzione più graduale).
+13. **Elenco completo dei Paesi:** nella `.country-index`, `children:st.slice(0,80).map(` → `children:st.map(`
+    (il bundle mostrava solo i primi 80 Paesi: in ordine alfabetico l'elenco si fermava prima della Francia).
 
 ## Aggiornare / pubblicare
 
