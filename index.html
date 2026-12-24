@@ -350,15 +350,15 @@
           function addHelp() {
             if (document.querySelector(".wa-help-btn")) return;
             var tips = EN ? [
-              "<b>Pick a country</b>: click a country on the map (or in the list below) to see its data. A red arrow shows where it is.",
-              "<b>See the country file</b>: after picking a country, <b>scroll down</b> (below the map) to read all its details: flag, capital, population, economic data and more.",
+              "<b>Pick a country</b>: click a country on the map (or in the list below) to see its data. A blue arrow shows where it is.",
+              "<b>See the country file</b>: after picking a country, <b>scroll down</b> (below the map) to read all its details: flag, capital, population, economic data and more. The <b>Pictures</b> and <b>Description</b> buttons open photos and a short presentation.",
               "<b>Zoom</b>: use the <b>+</b> and <b>&minus;</b> buttons at the top left of the map (<b>&#8635;</b> resets the view).",
               "<b>Move the map</b>: use the <b>arrows &#8593; &#8595; &#8592; &#8594;</b> at the bottom right of the map &mdash; each click shifts it right away.",
               "<b>Language</b>: the <b>IT / EN</b> button at the top right switches language.",
               "<b>Seas and oceans</b>: their names are written on the map; zoom in to read them better."
             ] : [
-              "<b>Scegli un Paese</b>: clicca su un Paese sulla mappa (o nell'elenco in fondo) per vedere le sue informazioni. Una freccia rossa indica dove si trova.",
-              "<b>Vedi la scheda del Paese</b>: dopo aver scelto un Paese, <b>scorri in basso</b> (sotto la mappa) per leggere tutti i suoi dati: bandiera, capitale, popolazione, dati economici e altro.",
+              "<b>Scegli un Paese</b>: clicca su un Paese sulla mappa (o nell'elenco in fondo) per vedere le sue informazioni. Una freccia blu indica dove si trova.",
+              "<b>Vedi la scheda del Paese</b>: dopo aver scelto un Paese, <b>scorri in basso</b> (sotto la mappa) per leggere tutti i suoi dati: bandiera, capitale, popolazione, dati economici e altro. I pulsanti <b>Immagini</b> e <b>Descrizione</b> aprono le foto e una breve presentazione.",
               "<b>Ingrandisci</b>: usa i pulsanti <b>+</b> e <b>&minus;</b> in alto a sinistra sulla mappa (<b>&#8635;</b> riporta alla vista iniziale).",
               "<b>Sposta la mappa</b>: usa le <b>frecce &#8593; &#8595; &#8592; &#8594;</b> in basso a destra sulla mappa &mdash; ogni clic la sposta subito.",
               "<b>Lingua</b>: il pulsante <b>IT / EN</b> in alto a destra cambia la lingua.",
@@ -459,8 +459,8 @@
             var w = 3.5, h = 11; // freccia (triangolo): la punta coincide col bordo superiore del Paese
             var tri = document.createElementNS(NS, "path");
             tri.setAttribute("d", "M" + (tipX - w) + " " + (tipY - h) + " L" + (tipX + w) + " " + (tipY - h) + " L" + tipX + " " + tipY + " Z");
-            tri.setAttribute("fill", "none");
-            tri.setAttribute("stroke", "#1a2331");
+            tri.setAttribute("fill", "#0b4fd6"); // tutta blu, per vederla bene
+            tri.setAttribute("stroke", "#0b4fd6");
             tri.setAttribute("stroke-width", "1");
             tri.setAttribute("stroke-linejoin", "round");
             tri.setAttribute("vector-effect", "non-scaling-stroke");
@@ -472,22 +472,122 @@
           var PRECISA = EN
             ? { GEO: "Georgia country Caucasus", JOR: "Jordan country Middle East", TCD: "Chad country Africa", TUR: "Turkey country", COG: "Republic of the Congo Brazzaville" }
             : { GEO: "Georgia Caucaso", TCD: "Ciad Africa" };
-          function addFoto(aside, code) {
+          // Voci di Wikipedia il cui titolo non coincide col nome usato dall'app (verificate con Wikidata,
+          // codice ISO3 = P298). null = la voce esiste solo in inglese.
+          var VOCE_IT = {
+            AIA: "Anguilla (Territorio d'oltremare britannico)", ATF: "Terre Australi e Antartiche Francesi", AZE: "Azerbaigian",
+            BLM: "Saint-Barthélemy (collettività d'oltremare)", COD: "Repubblica Democratica del Congo", COG: "Repubblica del Congo",
+            CZE: "Repubblica Ceca", FLK: "Isole Falkland", FRO: "Fær Øer", FSM: "Stati Federati di Micronesia", GGY: "Isola di Guernsey",
+            ALA: "Isole Åland", IOT: "Territorio Britannico dell'Oceano Indiano", JEY: "Baliato di Jersey", LCA: "Saint Lucia",
+            MAF: "Saint-Martin (Francia)", MSR: "Montserrat (isola)", MYS: "Malaysia", PLW: "Palau (stato)", PSE: "Stato di Palestina",
+            PYF: "Polinesia francese", SGS: "Georgia del Sud e Isole Sandwich Australi", SSD: "Sudan del Sud", TCA: "Turks e Caicos",
+            THA: "Thailandia", VIR: "Isole Vergini Americane", ZAF: "Sudafrica",
+            "Dhekelia Sovereign Base Area": "Akrotiri e Dhekelia", "Akrotiri Sovereign Base Area": "Akrotiri e Dhekelia",
+            "US Naval Base Guantanamo Bay": "Base navale di Guantánamo", "Northern Cyprus": "Cipro del Nord",
+            "Cyprus No Mans Area": "Linea Verde (Cipro)", "Siachen Glacier": "Ghiacciaio Siachen", "Baykonur Cosmodrome": "Cosmodromo di Bajkonur",
+            "Southern Patagonian Ice Field": "Campo di ghiaccio patagonico sud", "Coral Sea Islands": "Isole del Mar dei Coralli",
+            "Spratly Islands": "Isole Spratly", "Clipperton Island": "Clipperton", "Ashmore and Cartier Islands": "Isole Ashmore e Cartier",
+            "Serranilla Bank": "Isola Serranilla", "Scarborough Reef": "Secca di Scarborough",
+            "Brazilian Island": null, "Indian Ocean Territories": null, "Bajo Nuevo Bank (Petrel Is.)": null
+          };
+          var VOCE_EN = {
+            GEO: "Georgia (country)", IRL: "Republic of Ireland", BHS: "The Bahamas", GMB: "The Gambia", COG: "Republic of the Congo",
+            COD: "Democratic Republic of the Congo", TUR: "Turkey", FSM: "Federated States of Micronesia", MAF: "Collectivity of Saint Martin",
+            SGS: "South Georgia and the South Sandwich Islands", CZE: "Czech Republic", ALA: "Åland",
+            "Dhekelia Sovereign Base Area": "Akrotiri and Dhekelia", "Akrotiri Sovereign Base Area": "Akrotiri and Dhekelia",
+            "US Naval Base Guantanamo Bay": "Guantanamo Bay Naval Base", "Cyprus No Mans Area": "United Nations Buffer Zone in Cyprus",
+            "Baykonur Cosmodrome": "Baikonur Cosmodrome", "Indian Ocean Territories": "Australian Indian Ocean Territories",
+            "Bajo Nuevo Bank (Petrel Is.)": "Bajo Nuevo Bank", "Scarborough Reef": "Scarborough Shoal"
+          };
+          // Voce da aprire: { l: lingua, t: titolo }. I territori senza codice ISO (ZZ…) si cercano per nome.
+          function voce(code, nome) {
+            var k = /^ZZ/.test(code) ? nome : code;
+            if (!EN && VOCE_IT[k] !== null) return { l: "it", t: VOCE_IT[k] || nome };
+            return { l: "en", t: VOCE_EN[k] || nome };
+          }
+          var descCache = {}, descOra = 0;
+          function leggiVoce(v) {
+            var k = v.l + ":" + v.t;
+            if (!descCache[k]) {
+              var ac = new AbortController(), timer = setTimeout(function () { ac.abort(); }, 12000);
+              descCache[k] = _fetch("https://" + v.l + ".wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1"
+                + "&prop=extracts&exintro=1&explaintext=1&titles=" + encodeURIComponent(v.t), { signal: ac.signal })
+                .then(function (r) { if (!r.ok) throw new Error("wikipedia"); return r.json(); })
+                .then(function (j) {
+                  clearTimeout(timer);
+                  var pg = j.query.pages[0], t = (pg.extract || "").replace(/\s*\(\s*[;,\s]*\)/g, "").trim();
+                  if (!t) throw new Error("vuota");
+                  return t.split(/\n+/).filter(function (x) { return x.trim(); });
+                })
+                .catch(function (e) { clearTimeout(timer); delete descCache[k]; throw e; });
+            }
+            return descCache[k];
+          }
+          // Finestra "Descrizione": introduzione della voce di Wikipedia, caricata solo al clic
+          function apriDescrizione(code, nome) {
+            var v = voce(code, nome), giro = ++descOra, prima = document.activeElement;
+            var ov = document.createElement("div");
+            ov.className = "wa-help-overlay wa-desc";
+            ov.innerHTML = '<div class="wa-help-card" role="dialog" aria-modal="true" aria-labelledby="wa-desc-t">'
+              + '<button class="wa-help-close" type="button" aria-label="' + (EN ? "Close" : "Chiudi") + '">&times;</button>'
+              + '<h3 id="wa-desc-t"></h3><div class="wa-desc-testo" aria-live="polite"></div>'
+              + '<div class="wa-desc-fondo"><a target="_blank" rel="noopener noreferrer"></a><button class="wa-help-ok" type="button"></button></div>'
+              + '<p class="wa-desc-fonte"></p></div>';
+            var testo = ov.querySelector(".wa-desc-testo"), link = ov.querySelector("a"), fonte = ov.querySelector(".wa-desc-fonte");
+            function righe(l) {
+              testo.textContent = "";
+              l.forEach(function (x) { var q = document.createElement("p"); q.textContent = x; testo.appendChild(q); });
+            }
+            ov.querySelector("h3").textContent = nome;
+            ov.querySelector(".wa-help-ok").textContent = EN ? "Close" : "Chiudi";
+            link.textContent = (EN ? "Continue on Wikipedia" : "Continua su Wikipedia") + " \u2197";
+            link.href = "https://" + v.l + ".wikipedia.org/wiki/" + encodeURIComponent(v.t.replace(/ /g, "_"));
+            righe([EN ? "Loading the description\u2026" : "Carico la descrizione\u2026"]);
+            function tasto(e) { if (e.key === "Escape") chiudi(); }
+            function chiudi() {
+              descOra++; document.removeEventListener("keydown", tasto); ov.remove();
+              if (prima && prima.focus) prima.focus({ preventScroll: true });
+            }
+            ov.addEventListener("click", function (e) { if (e.target === ov) chiudi(); });
+            ov.querySelector(".wa-help-close").addEventListener("click", chiudi);
+            ov.querySelector(".wa-help-ok").addEventListener("click", chiudi);
+            document.addEventListener("keydown", tasto);
+            document.body.appendChild(ov);
+            ov.querySelector(".wa-help-close").focus({ preventScroll: true });
+            leggiVoce(v).then(function (l) {
+              if (giro !== descOra) return;
+              testo.lang = v.l; righe(l);
+              fonte.textContent = (EN ? "Source: Wikipedia, CC BY-SA 4.0 licence." : "Fonte: Wikipedia, licenza CC BY-SA 4.0.")
+                + (!EN && v.l === "en" ? " Voce disponibile solo in inglese." : "");
+            }).catch(function () {
+              if (giro !== descOra) return;
+              righe([EN ? "The description is not available right now. Check your internet connection, or open the page on Wikipedia."
+                        : "La descrizione non è disponibile in questo momento. Controlla la connessione a internet, oppure apri la voce su Wikipedia."]);
+            });
+          }
+          function addAzioni(aside, code) {
             var reg = aside.querySelector(".dossier-region"), h2 = aside.querySelector("h2");
             if (!reg || !h2) return;
             var nome = (window.__waNome && window.__waNome[code]) || h2.textContent.trim();
-            var url = "https://www.google.com/search?udm=2&hl=" + LANG + "&q="
-              + encodeURIComponent((PRECISA[code] || nome) + (EN ? " famous landmarks" : " luoghi famosi"));
-            var a = aside.querySelector(".wa-foto");
-            if (!a) {
-              a = document.createElement("a");
-              a.className = "wa-foto"; a.target = "_blank"; a.rel = "noopener noreferrer";
-              reg.parentNode.insertBefore(a, reg.nextSibling);
+            var box = aside.querySelector(".wa-azioni");
+            if (!box) {
+              box = document.createElement("div"); box.className = "wa-azioni";
+              var f = document.createElement("a");
+              f.className = "wa-foto"; f.target = "_blank"; f.rel = "noopener noreferrer";
+              f.textContent = (EN ? "Pictures" : "Immagini") + " \u2197";
+              var d = document.createElement("button");
+              d.className = "wa-descr"; d.type = "button"; d.textContent = EN ? "Description" : "Descrizione";
+              d.addEventListener("click", function () { apriDescrizione(box.getAttribute("data-code"), box.getAttribute("data-nome")); });
+              box.appendChild(f); box.appendChild(d);
+              reg.parentNode.insertBefore(box, reg.nextSibling);
             }
-            if (a.getAttribute("href") === url) return; // già a posto, evita cicli
-            a.setAttribute("href", url);
-            a.textContent = (EN ? "Pictures: " : "Immagini: ") + nome + " \u2197";
-            a.title = EN ? "Opens Google Images in a new tab" : "Apre Google Immagini in una nuova scheda";
+            if (box.getAttribute("data-code") === code && box.getAttribute("data-nome") === nome) return; // già a posto
+            box.setAttribute("data-code", code); box.setAttribute("data-nome", nome);
+            var a = box.querySelector(".wa-foto");
+            a.setAttribute("href", "https://www.google.com/search?udm=2&hl=" + LANG + "&q="
+              + encodeURIComponent((PRECISA[code] || nome) + (EN ? " famous landmarks" : " luoghi famosi")));
+            a.title = nome + (EN ? ": opens Google Images in a new tab" : ": apre Google Immagini in una nuova scheda");
+            box.querySelector(".wa-descr").title = nome + (EN ? ": short presentation from Wikipedia" : ": breve presentazione da Wikipedia");
           }
           // Al cambio di Paese porta la mappa in vista, inquadrandola tutta col Paese evidenziato
           var lastSel = null;
@@ -533,7 +633,7 @@
                 h2.parentNode.insertBefore(fi, h2);
               }
             } else if (flagEx) { flagEx.remove(); }
-            addFoto(aside, code);
+            addAzioni(aside, code);
             var dr = demoRows(code), er = econRows(code);
             var densAvail = !!(window.__waDens && window.__waDens[code] != null);
             var haveDemo = !!(demoEx && demoEx.getAttribute("data-code") === code && demoEx.getAttribute("data-dens") === (densAvail ? "1" : "0"));
@@ -729,10 +829,20 @@
       aside.dossier .wa-cap { grid-column: 1 / -1 !important; font-size: .72rem !important; color: #6b7280 !important; letter-spacing: .05em !important; margin-top: 4px !important; }
       /* Bandiera vera sopra il nome del Paese */
       aside.dossier .wa-flag { display: block; width: 76px; height: auto; margin: 0 0 12px !important; border: 1px solid rgba(0,0,0,.18); border-radius: 4px; box-shadow: 0 1px 5px rgba(0,0,0,.18); }
-      /* Pulsante che apre le immagini del Paese */
-      aside.dossier .wa-foto { display: inline-block; margin: 14px 0 4px; padding: 10px 16px; border-radius: 20px; background: #12253b; color: #f3efe6; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.3; font-weight: 600; text-decoration: none; }
-      aside.dossier .wa-foto:hover { background: #1c3350; }
-      aside.dossier .wa-foto:focus-visible { outline: 2px solid #c9352a; outline-offset: 2px; }
+      /* Pulsanti "Immagini" e "Descrizione" */
+      .wa-azioni { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+      .wa-azioni .wa-foto, .wa-azioni .wa-descr { display: inline-block; margin: 0; padding: 10px 16px; border: 0; border-radius: 20px; background: #12253b; color: #f3efe6; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.3; font-weight: 600; text-decoration: none; cursor: pointer; }
+      .wa-azioni .wa-foto:hover, .wa-azioni .wa-descr:hover { background: #1c3350; }
+      .wa-azioni .wa-foto:focus-visible, .wa-azioni .wa-descr:focus-visible { outline: 2px solid #c9352a; outline-offset: 2px; }
+      /* Finestra "Descrizione" */
+      .wa-desc .wa-help-card { max-width: 640px; display: flex; flex-direction: column; overflow: hidden; }
+      .wa-desc .wa-help-card h3 { font-size: 28px; padding-right: 30px; }
+      .wa-desc-testo { overflow: auto; min-height: 60px; padding-right: 8px; }
+      .wa-desc-testo p { font-size: 17px; line-height: 1.65; margin: 0 0 14px; }
+      .wa-desc-fondo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; border-top: 1px solid rgba(18,37,59,.15); }
+      .wa-desc-fondo a { color: #0b4fd6; font-size: 16px; font-weight: 600; text-decoration: underline; }
+      .wa-desc-fondo .wa-help-ok { margin: 0; }
+      .wa-desc-fonte { margin: 10px 0 0; font-size: 13px; color: #5d6775; }
       /* Sfondo del pannello di destra (dossier) tutto bianco */
       aside.dossier { background-color: #ffffff !important; }
       aside.dossier::after { background-image: none !important; }

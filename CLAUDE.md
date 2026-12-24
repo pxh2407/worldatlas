@@ -60,10 +60,14 @@ Le poche patch al bundle sono elencate nella sezione seguente.
   (cca3 → cca2 minuscolo, costruita in `loadCountries`). File locali in `flags/<cca2>.svg` (249 bandiere da
   flagcdn, ~4 MB) **committati nel repo** e inclusi anche nella versione offline → funzionano senza internet.
   Scelta locale (non emoji) perché Windows non disegna le bandiere-emoji.
-- **Pulsante "Immagini"** (`.wa-foto`, 24/12/2026): sotto nome e capitale, apre in una nuova scheda Google Immagini
-  con la ricerca "<Paese> luoghi famosi" ("<country> famous landmarks" in EN). Creato da `addFoto()`; nomi da
-  `window.__waNome` (cca3 → nome nella lingua scelta). I nomi ambigui (Georgia, Ciad, Jordan, Turkey…) si
-  correggono nella tabella `PRECISA`. Nessuna foto viene caricata dall'app, quindi non la rallenta.
+- **Pulsanti "Immagini" e "Descrizione"** (`.wa-azioni`, 24/12/2026): sotto nome e capitale, creati da `addAzioni()`;
+  nomi da `window.__waNome` (cca3 → nome nella lingua scelta). L'app non carica nulla finché non si clicca.
+  - **Immagini** (`.wa-foto`): nuova scheda di Google Immagini con "<Paese> luoghi famosi" ("<country> famous landmarks"
+    in EN). I nomi ambigui (Georgia, Ciad, Jordan, Turkey, Congo) si correggono nella tabella `PRECISA`.
+  - **Descrizione** (`.wa-descr`): `apriDescrizione()` apre una finestra con l'introduzione della voce di Wikipedia
+    (API `action=query&prop=extracts`, licenza CC BY-SA indicata) e il link alla voce. I titoli diversi dal nome usato
+    dall'app stanno in `VOCE_IT` / `VOCE_EN`, verificati con Wikidata; `null` = voce solo in inglese (3 territori).
+    Se Wikipedia non risponde restano un avviso e il link.
 - **Sfondo dossier bianco**: `aside.dossier { background:#fff }` e `aside.dossier::after { background-image:none }`
   (rimossa la texture della mappa color crema).
 - **Confini della mappa = linea bianca sottile**: `.country-shape { stroke:#fff; stroke-width:0.75px;
@@ -78,8 +82,8 @@ Le poche patch al bundle sono elencate nella sezione seguente.
 - **Scroll alla mappa alla selezione**: quando cambi Paese, `scrollToMap()` (in `index.html`, chiamata da
   `inject()` al variare del codice, con `lastSel`) porta la `.map-frame` in vista con `scrollIntoView({block:"center"})`,
   così vedi tutta la mappa col Paese evidenziato. Sostituisce lo scroll fisso `top:260` del bundle (tolto, patch #11).
-- **Freccia sul Paese selezionato** (`.wa-arrow`): quando selezioni un Paese, un piccolo triangolo stretto (contorno
-  scuro `#1a2331`, interno trasparente, punta in giù) con la **punta sul bordo nord reale** del Paese vicino al centro
+- **Freccia sul Paese selezionato** (`.wa-arrow`): quando selezioni un Paese, un piccolo triangolo stretto (tutto
+  blu `#0b4fd6`, pieno, punta in giù) con la **punta sul bordo nord reale** del Paese vicino al centro
   orizzontale — calcolata campionando il path (`getPointAtLength`) per trovare il punto più alto della sagoma entro
   una fascia attorno al centro-X (così su forme irregolari come la Cina la punta non resta sospesa sopra il vuoto). Lo
   indica sulla mappa — così anche i Paesi minuscoli (Kosovo, Vaticano, Singapore…), che come selezione sono solo
