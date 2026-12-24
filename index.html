@@ -10,6 +10,13 @@
     <meta property="og:title" content="World Atlas Explorer — Atlante interattivo" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Velocità: dati e caratteri richiesti subito, in parallelo al programma -->
+    <link rel="preload" href="./data/mappa.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="./data/paesi.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
+
     <!-- ===== Opzione lingua dati IT/EN (aggiunta post-Manus) =====
          In modalità italiano intercetta il dataset dei paesi e sostituisce
          nomi, denominazioni ufficiali, regioni/sottoregioni e lingue con le
@@ -110,9 +117,18 @@
         // Dati demografici/sviluppo per codice ISO3: [aspettativa di vita anni (Banca Mondiale), ISU 0-1 (ONU)].
         var DEMO = {"ABW":[76.5,null],"AFG":[66.3,0.496],"AGO":[64.8,0.616],"ALB":[79.8,0.81],"AND":[84.2,0.913],"ARE":[83.1,0.94],"ARG":[77.5,0.865],"ARM":[78.3,0.811],"ASM":[73,null],"ATG":[77.8,0.851],"AUS":[83.1,0.958],"AUT":[82,0.93],"AZE":[74.6,0.789],"BDI":[63.8,0.439],"BEL":[82.3,0.951],"BEN":[61,0.515],"BFA":[61.3,0.459],"BGD":[74.9,0.685],"BGR":[75.8,0.845],"BHR":[81.4,0.899],"BHS":[74.7,0.82],"BIH":[78,0.804],"BLR":[74.4,0.824],"BLZ":[73.7,0.721],"BMU":[82.5,null],"BOL":[68.7,0.733],"BRA":[76,0.786],"BRB":[76.3,0.811],"BRN":[75.5,0.837],"BTN":[73.3,0.698],"BWA":[69.3,0.731],"CAF":[57.7,0.414],"CAN":[82.1,0.939],"CHE":[84.4,0.97],"CHL":[81.4,0.878],"CHN":[78,0.797],"CIV":[62.1,0.582],"CMR":[64,0.588],"COD":[62.1,0.522],"COG":[66,0.649],"COL":[77.9,0.788],"COM":[67,0.603],"CPV":[76.2,0.668],"CRI":[81,0.833],"CUB":[78.3,0.762],"CUW":[77,null],"CYM":[80.5,null],"CYP":[81.8,0.913],"CZE":[80,0.915],"DEU":[80.8,0.959],"DJI":[66.2,0.513],"DMA":[71.3,0.761],"DNK":[82.3,0.962],"DOM":[73.9,0.776],"DZA":[76.5,0.763],"ECU":[77.6,0.777],"EGY":[71.8,0.754],"ERI":[68.9,0.503],"ESP":[83.9,0.918],"EST":[79.3,0.905],"ETH":[67.6,0.497],"FIN":[82.3,0.948],"FJI":[67.5,0.731],"FRA":[83,0.92],"FRO":[83.1,null],"FSM":[67.4,0.615],"GAB":[68.5,0.733],"GBR":[81.4,0.946],"GEO":[74.7,0.844],"GHA":[65.7,0.628],"GIB":[83.6,null],"GIN":[60.9,0.5],"GMB":[66.1,0.524],"GNB":[64.3,0.514],"GNQ":[63.9,0.674],"GRC":[81.8,0.908],"GRD":[75.4,0.791],"GRL":[70.3,null],"GTM":[72.7,0.662],"GUM":[77.4,null],"GUY":[70.3,0.776],"HKG":[85.4,0.955],"HND":[73,0.645],"HRV":[78.9,0.889],"HTI":[65.1,0.554],"HUN":[76.7,0.87],"IDN":[71.3,0.728],"IMN":[81.1,null],"IND":[72.2,0.685],"IRL":[83,0.949],"IRN":[77.9,0.799],"IRQ":[72.4,0.695],"ISL":[82.8,0.972],"ISR":[83.2,0.919],"ITA":[84,0.915],"JAM":[71.6,0.72],"JOR":[78,0.754],"JPN":[84,0.925],"KAZ":[74.5,0.837],"KEN":[63.8,0.628],"KGZ":[72.4,0.72],"KHM":[70.8,0.606],"KIR":[66.6,0.644],"KNA":[72.3,0.84],"KOR":[83.6,0.937],"KWT":[84.6,0.852],"LAO":[69.2,0.617],"LBN":[77.9,0.752],"LBR":[62.3,0.51],"LBY":[71.1,0.721],"LCA":[72.8,0.748],"LIE":[84.2,0.938],"LKA":[77.7,0.776],"LSO":[57.8,0.55],"LTU":[77.2,0.895],"LUX":[83.2,0.922],"LVA":[76.4,0.889],"MAC":[83.3,null],"MAF":[80.4,null],"MAR":[75.5,0.71],"MCO":[86.5,null],"MDA":[71.3,0.785],"MDG":[63.8,0.487],"MDV":[81.3,0.766],"MEX":[75.3,0.789],"MHL":[67.1,0.733],"MKD":[76.6,0.815],"MLI":[60.7,0.419],"MLT":[83,0.924],"MMR":[67.1,0.609],"MNE":[77.9,0.862],"MNG":[72.4,0.747],"MNP":[78.9,null],"MOZ":[63.8,0.493],"MRT":[68.7,0.563],"MUS":[73.8,0.806],"MWI":[67.6,0.517],"MYS":[76.8,0.819],"NAM":[67.5,0.665],"NCL":[78.9,null],"NER":[61.4,0.419],"NGA":[54.6,0.56],"NIC":[75.1,0.706],"NLD":[82,0.955],"NOR":[83.2,0.97],"NPL":[70.6,0.622],"NRU":[62.3,0.703],"NZL":[82,0.938],"OMN":[80.2,0.858],"PAK":[67.8,0.544],"PAN":[79.8,0.839],"PER":[77.9,0.794],"PHL":[69.9,0.72],"PLW":[69.4,0.786],"PNG":[66.3,0.576],"POL":[78.4,0.906],"PRI":[81.9,null],"PRK":[73.7,null],"PRT":[82.4,0.89],"PRY":[74,0.756],"PSE":[69.2,0.674],"PYF":[84.2,null],"QAT":[82.5,0.886],"ROU":[76.5,0.845],"RUS":[73.4,0.832],"RWA":[68,0.578],"SAU":[79,0.9],"SDN":[66.5,0.511],"SEN":[68.9,0.53],"SGP":[83.3,0.946],"SLB":[70.7,0.584],"SLE":[62,0.467],"SLV":[72.3,0.678],"SMR":[85.8,0.915],"SOM":[59,0.404],"SRB":[76,0.833],"SSD":[57.7,0.388],"STP":[69.9,0.637],"SUR":[73.8,0.722],"SVK":[78.4,0.88],"SVN":[82.3,0.931],"SWE":[84.1,0.959],"SWZ":[64.3,0.695],"SXM":[76.5,null],"SYC":[76.3,0.848],"SYR":[72.6,0.564],"TCA":[78.2,null],"TCD":[55.2,0.416],"TGO":[62.9,0.571],"THA":[76.6,0.798],"TJK":[71.9,0.691],"TKM":[70.2,0.764],"TLS":[67.9,0.634],"TON":[73.1,0.769],"TTO":[73.6,0.807],"TUN":[76.7,0.746],"TUR":[77.4,0.853],"TUV":[67.3,0.689],"TZA":[67.2,0.555],"UGA":[68.5,0.582],"UKR":[74.7,0.779],"URY":[78.3,0.862],"USA":[78.9,0.938],"UZB":[72.5,0.74],"VCT":[71.4,0.798],"VEN":[72.7,0.709],"VGB":[77.4,null],"VIR":[80.8,null],"VNM":[74.7,0.766],"VUT":[71.7,0.621],"WSM":[71.8,0.708],"YEM":[69.4,0.47],"ZAF":[66.3,0.741],"ZMB":[66.5,0.595],"ZWE":[63.1,0.598],"UNK":[78.2,null],"TWN":[80.2,0.926]};
 
+        // Dati locali (cartella data/): se mancano, si ripiega sull'indirizzo originale
+        function localFirst(local, remote) {
+          return _fetch(local).then(function (r) {
+            if (!r.ok) throw new Error(local);
+            return r.json();
+          }).catch(function () {
+            return _fetch(remote).then(function (r) { return r.json(); });
+          });
+        }
         function loadCountries() {
           if (!countriesPromise) {
-            countriesPromise = _fetch(ISO_URL).then(function (r) { return r.json(); }).then(function (list) {
+            countriesPromise = localFirst("./data/paesi.json", ISO_URL).then(function (list) {
               var iso = {}, byName = {}, cont = {}, n2c = {};
               for (var i = 0; i < list.length; i++) {
                 var c = list[i];
@@ -175,8 +191,7 @@
             // Mappa (GeoJSON): corregge i codici ISO fasulli ("-99") in base al nome
             // così il dossier al clic abbina il Paese giusto; in IT traduce i nomi.
             if (url.indexOf("geo-countries") !== -1 || url.indexOf(".geojson") !== -1) {
-              return _fetch(input, init).then(function (res) {
-                return res.json().then(function (geo) {
+              return localFirst("./data/mappa.json", input).then(function (geo) {
                   return loadCountries().then(function (r) {
                     try {
                       var feats = geo && geo.features ? geo.features : [];
@@ -204,7 +219,6 @@
                     } catch (e) {}
                     return fakeJson(geo);
                   }).catch(function () { return fakeJson(geo); });
-                }).catch(function () { return res; });
               });
             }
             return _fetch(input, init);
@@ -509,7 +523,13 @@
             inject();
             // Ri-controlli dopo il caricamento dati (la densità dipende dal dataset)
             setTimeout(inject, 800); setTimeout(inject, 2500);
-            new MutationObserver(function () { inject(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+            // Un solo controllo per fotogramma, anche se le modifiche alla pagina sono tante
+            var inCoda = false;
+            new MutationObserver(function () {
+              if (inCoda) return;
+              inCoda = true;
+              requestAnimationFrame(function () { inCoda = false; inject(); });
+            }).observe(document.body, { childList: true, subtree: true, characterData: true });
           }
           if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
           else start();
@@ -748,8 +768,8 @@
       }
     </style>
 
-    <script type="module" crossorigin src="./assets/index-DEgMUMx6.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-U0U4q8Jf.css" />
+    <script type="module" crossorigin src="./assets/index-DEgMUMx6.js?v=14"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-U0U4q8Jf.css?v=14" />
   </head>
   <body>
     <div id="root"></div>

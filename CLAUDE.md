@@ -12,16 +12,23 @@ Atlante interattivo del mondo (build **Vite/React**, router **wouter**), origina
 index.html          pagina + tutte le personalizzazioni (script inline + <style>)
 assets/index-*.js   bundle React compilato (con alcune patch, vedi sotto)
 assets/index-*.css  CSS del bundle
+data/               mappa.json (forme già calcolate) e paesi.json (dati dei Paesi)
+strumenti/          prepara-dati.mjs (rigenera i due file di data/)
 manus-storage/      4 immagini (hero, grid, detail, mark)
 favicon.ico
 ```
 
-## Dati (caricati a runtime, NON nel repo)
+## Dati (nel repo, cartella `data/`, dal 24/12/2026)
 
-L'app scarica i dati da dataset pubblici su GitHub — serve connessione internet:
+Prima l'app scaricava tutto a ogni avvio da dataset pubblici su GitHub; ora usa due copie locali alleggerite.
+Se mancano, `localFirst()` in `index.html` ripiega da solo sugli indirizzi originali (più lento, ma funziona).
 
-- **Confini/mappa:** `datasets/geo-countries` (GeoJSON)
-- **Dati Paesi:** `mledoze/countries` (nomi multilingua, capitali, valute, ecc.)
+- **Confini/mappa:** `data/mappa.json`, da `datasets/geo-countries`
+  (`https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson`)
+- **Dati Paesi:** `data/paesi.json`, da `mledoze/countries`
+  (`https://raw.githubusercontent.com/mledoze/countries/master/countries.json`), solo i campi usati
+- Le copie NON si aggiornano da sole. Per rigenerarle: scaricare i due file, `npm i d3-geo mapshaper`, poi
+  `node strumenti/prepara-dati.mjs countries.geojson countries.json`.
 - **Popolazione:** NON è nei dataset → è una tabella statica `POP` (codice ISO3 → abitanti,
   fonte World Bank 2024 + integrazioni) **incorporata in `index.html`**.
 
@@ -99,6 +106,19 @@ Le poche patch al bundle sono elencate nella sezione seguente.
   mappa…"; in `inject()` la `.dossier-note` viene nascosta se inizia con quel testo (le descrizioni vere di
   Italia/Giappone/ecc. restano). Il pannello è anche nascosto del tutto nello stato vuoto (code "—").
 
+## Velocità (24/12/2026)
+
+- **Forme precalcolate**: `mappa.json` contiene già il tracciato SVG (`d`) di ogni Paese, con la stessa proiezione
+  di prima (fitSize 900×500 sul dataset completo: le posizioni dei mari restano valide). Confini semplificati di
+  0,05 unità (≈1/4 di pixel a zoom 400%); Paesi piccoli al dettaglio originale; isolette tutte conservate.
+- **Mappa ed elenco memorizzati** (patch 15): prima ogni passaggio del mouse, zoom o freccia riproiettava 14,6 MB.
+- **Osservatore del dossier**: `inject()` gira al massimo una volta per fotogramma.
+- **Immagini**: `atlas-mark` 666→12 KB, `atlas-grid` 552→91 KB (stessi nomi). Caratteri Google caricati da
+  `index.html` senza bloccare la pagina (tolto l'`@import` dal CSS).
+- **`?v=14`** su JS e CSS in `index.html`: AUMENTARE il numero ogni volta che si modifica uno dei due file.
+- Misure (Chrome con processore rallentato 4×): passaggio del mouse 3213→34 ms, freccia 2914→57 ms,
+  zoom 2422→80 ms, scelta Paese 2945→113 ms. Verificati i 258 Paesi in IT ed EN: schede identiche.
+
 ## ⚠️ Patch al bundle da RIAPPLICARE se si riscarica il file da Manus
 
 Se in futuro si sostituisce `assets/index-*.js` con una nuova build di Manus, riapplicare queste modifiche
@@ -122,6 +142,11 @@ Se in futuro si sostituisce `assets/index-*.js` con una nuova build di Manus, ri
     (±10% a clic, ingrandimento/riduzione più graduale).
 13. **Elenco completo dei Paesi:** nella `.country-index`, `children:st.slice(0,80).map(` → `children:st.map(`
     (il bundle mostrava solo i primi 80 Paesi: in ordine alfabetico l'elenco si fermava prima della Francia).
+14. **Forme precalcolate:** `d:nt(I)||""` → `d:I.d||nt(I)||""`.
+15. **Mappa ed elenco memorizzati:** i due blocchi `ct.map(...)` (dentro `.country-layer`) e `st.map(...)` (dentro
+    `.country-index`) spostati in `waMappa=_.useMemo(()=>…,[ct,st,v,h,D,E])` e `waElenco=_.useMemo(()=>…,[st,v,h])`,
+    dichiarati subito prima di `return z.jsxs("main"`. Tolta la classe `is-hovered` (basta il `:hover` del CSS).
+16. **Capitale mancante:** in `G`, eliminata la ricerca su tutti i nomi (dopo la patch 3 non trovava mai nulla).
 
 ## Aggiornare / pubblicare
 
@@ -131,6 +156,12 @@ Modificare i file in `Desktop\CLAUDE\worldatlas`, poi:
 git add -A && git commit -m "..." && git push
 ```
 
+In alternativa: doppio clic su `pubblica.bat` (fa lo stesso e prima si allinea con quanto pubblicato dal web).
+
 Il push è già autenticato (Git Credential Manager con l'account `pxh2407`).
 Dopo il push, GitHub Pages si aggiorna in ~1 minuto. Per vedere subito le modifiche nel browser:
 **Ctrl + F5** (ricaricamento forzato).
+
+**Da una conversazione cloud** (senza git sul PC): il push diretto è rifiutato; si carica con Chrome da
+`github.com/pxh2407/worldatlas/upload/main/<cartella>`, una cartella per volta e `index.html` per ultimo.
+La copia git sul PC resta indietro: la riallinea `pubblica.bat`.
