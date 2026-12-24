@@ -142,6 +142,8 @@
                 var it = c.translations && c.translations.ita && c.translations.ita.common;
                 if (it) it = cap(it);
                 var en = c.name && c.name.common;
+                // Nome del Paese nella lingua scelta, per il pulsante "Immagini" del dossier
+                if (c.cca3) (window.__waNome = window.__waNome || {})[c.cca3] = (IT && it) || en;
                 var region = bucket(c.region);
                 // Mappa continenti COMPLETA: sotto ogni nome possibile (IT ed EN)
                 var names = [it, en, c.name && c.name.official];
@@ -465,6 +467,28 @@
             g.appendChild(tri);
             sel.parentNode.appendChild(g); // stesso gruppo dei Paesi: segue zoom e spostamenti
           }
+          // Pulsante "Immagini": ricerca di Google Immagini già pronta sui luoghi famosi del Paese.
+          // PRECISA: nomi ambigui (stato USA, nome di persona, animale), resi inequivocabili.
+          var PRECISA = EN
+            ? { GEO: "Georgia country Caucasus", JOR: "Jordan country Middle East", TCD: "Chad country Africa", TUR: "Turkey country", COG: "Republic of the Congo Brazzaville" }
+            : { GEO: "Georgia Caucaso", TCD: "Ciad Africa" };
+          function addFoto(aside, code) {
+            var reg = aside.querySelector(".dossier-region"), h2 = aside.querySelector("h2");
+            if (!reg || !h2) return;
+            var nome = (window.__waNome && window.__waNome[code]) || h2.textContent.trim();
+            var url = "https://www.google.com/search?udm=2&hl=" + LANG + "&q="
+              + encodeURIComponent((PRECISA[code] || nome) + (EN ? " famous landmarks" : " luoghi famosi"));
+            var a = aside.querySelector(".wa-foto");
+            if (!a) {
+              a = document.createElement("a");
+              a.className = "wa-foto"; a.target = "_blank"; a.rel = "noopener noreferrer";
+              reg.parentNode.insertBefore(a, reg.nextSibling);
+            }
+            if (a.getAttribute("href") === url) return; // già a posto, evita cicli
+            a.setAttribute("href", url);
+            a.textContent = (EN ? "Pictures: " : "Immagini: ") + nome + " \u2197";
+            a.title = EN ? "Opens Google Images in a new tab" : "Apre Google Immagini in una nuova scheda";
+          }
           // Al cambio di Paese porta la mappa in vista, inquadrandola tutta col Paese evidenziato
           var lastSel = null;
           function scrollToMap() {
@@ -509,6 +533,7 @@
                 h2.parentNode.insertBefore(fi, h2);
               }
             } else if (flagEx) { flagEx.remove(); }
+            addFoto(aside, code);
             var dr = demoRows(code), er = econRows(code);
             var densAvail = !!(window.__waDens && window.__waDens[code] != null);
             var haveDemo = !!(demoEx && demoEx.getAttribute("data-code") === code && demoEx.getAttribute("data-dens") === (densAvail ? "1" : "0"));
@@ -704,6 +729,10 @@
       aside.dossier .wa-cap { grid-column: 1 / -1 !important; font-size: .72rem !important; color: #6b7280 !important; letter-spacing: .05em !important; margin-top: 4px !important; }
       /* Bandiera vera sopra il nome del Paese */
       aside.dossier .wa-flag { display: block; width: 76px; height: auto; margin: 0 0 12px !important; border: 1px solid rgba(0,0,0,.18); border-radius: 4px; box-shadow: 0 1px 5px rgba(0,0,0,.18); }
+      /* Pulsante che apre le immagini del Paese */
+      aside.dossier .wa-foto { display: inline-block; margin: 14px 0 4px; padding: 10px 16px; border-radius: 20px; background: #12253b; color: #f3efe6; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.3; font-weight: 600; text-decoration: none; }
+      aside.dossier .wa-foto:hover { background: #1c3350; }
+      aside.dossier .wa-foto:focus-visible { outline: 2px solid #c9352a; outline-offset: 2px; }
       /* Sfondo del pannello di destra (dossier) tutto bianco */
       aside.dossier { background-color: #ffffff !important; }
       aside.dossier::after { background-image: none !important; }

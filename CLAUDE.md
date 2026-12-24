@@ -15,7 +15,8 @@ assets/index-*.css  CSS del bundle
 data/               mappa.json (forme già calcolate) e paesi.json (dati dei Paesi)
 strumenti/          prepara-dati.mjs (rigenera i due file di data/)
 manus-storage/      4 immagini (hero, grid, detail, mark)
-favicon.ico
+favicon.ico         icona della scheda (è un PNG: Windows non la mostra come icona di collegamento)
+icona-desktop.ico   icona vera per Windows, usata dal collegamento `Desktop\World Atlas.url` (non spostarla)
 ```
 
 ## Dati (nel repo, cartella `data/`, dal 24/12/2026)
@@ -59,6 +60,10 @@ Le poche patch al bundle sono elencate nella sezione seguente.
   (cca3 → cca2 minuscolo, costruita in `loadCountries`). File locali in `flags/<cca2>.svg` (249 bandiere da
   flagcdn, ~4 MB) **committati nel repo** e inclusi anche nella versione offline → funzionano senza internet.
   Scelta locale (non emoji) perché Windows non disegna le bandiere-emoji.
+- **Pulsante "Immagini"** (`.wa-foto`, 24/12/2026): sotto nome e capitale, apre in una nuova scheda Google Immagini
+  con la ricerca "<Paese> luoghi famosi" ("<country> famous landmarks" in EN). Creato da `addFoto()`; nomi da
+  `window.__waNome` (cca3 → nome nella lingua scelta). I nomi ambigui (Georgia, Ciad, Jordan, Turkey…) si
+  correggono nella tabella `PRECISA`. Nessuna foto viene caricata dall'app, quindi non la rallenta.
 - **Sfondo dossier bianco**: `aside.dossier { background:#fff }` e `aside.dossier::after { background-image:none }`
   (rimossa la texture della mappa color crema).
 - **Confini della mappa = linea bianca sottile**: `.country-shape { stroke:#fff; stroke-width:0.75px;
