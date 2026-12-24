@@ -69,6 +69,10 @@ Le poche patch al bundle sono elencate nella sezione seguente.
     dall'app stanno in `VOCE_IT` / `VOCE_EN`, verificati con Wikidata; `null` = voce solo in inglese (3 territori).
     Se Wikipedia non risponde restano un avviso e il link. In cima alla finestra c'è il riquadro **"Confina con"**
     (`.wa-desc-conf`): nomi da `window.__waConf`, costruito in `loadCountries()` dal campo `borders`.
+    I nomi sono cliccabili: `selezionaPaese(iso3)` chiude la finestra e seleziona il Paese (simula il `mousedown` sulla
+    sua forma). Restano testo semplice quelli assenti dalla mappa (es. Guyana francese).
+- **Pulsante "Strade"** (`.wa-strade`, 24/12/2026) sotto la capitale: `addStrade()` apre Google Maps centrato sulla città
+  (zoom 15). Coordinate nella tabella `COORD`, da Wikidata; chi non ha capitale non ha il pulsante.
 - **Capitali, valute e lingue in italiano** (24/12/2026): tabelle `CAPITALI` (per ISO3, solo dove il nome cambia),
   `VALUTE` (per codice valuta) e `LANGN2`, applicate da `localize()` solo in IT. `VALUTA1` sceglie la valuta
   principale dove il dataset ne elenca molte in ordine alfabetico (Zimbabwe, Palestina).

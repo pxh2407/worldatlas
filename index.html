@@ -252,8 +252,8 @@
               window.__waConf = {};
               list.forEach(function (c) {
                 if (c && c.cca3 && Array.isArray(c.borders)) window.__waConf[c.cca3] = c.borders.map(function (b) {
-                  return (window.__waNome && window.__waNome[b]) || b;
-                }).sort(function (x, y) { return x.localeCompare(y, LANG); });
+                  return { code: b, nome: (window.__waNome && window.__waNome[b]) || b };
+                }).sort(function (x, y) { return x.nome.localeCompare(y.nome, LANG); });
               });
               if (IT) localize(list, iso);
               return { list: list, iso: iso, byName: byName, cont: cont, n2c: n2c };
@@ -438,14 +438,14 @@
             if (document.querySelector(".wa-help-btn")) return;
             var tips = EN ? [
               "<b>Pick a country</b>: click a country on the map (or in the list below) to see its data. A blue arrow shows where it is.",
-              "<b>See the country file</b>: after picking a country, <b>scroll down</b> (below the map) to read all its details: flag, capital, population, economic data and more. The <b>Pictures</b> and <b>Description</b> buttons open photos and a short presentation.",
+              "<b>See the country file</b>: after picking a country, <b>scroll down</b> (below the map) to read all its details: flag, capital, population, economic data and more. The <b>Pictures</b> and <b>Description</b> buttons open photos and a short presentation with the bordering countries; <b>Streets</b> opens the capital on Google Maps.",
               "<b>Zoom</b>: use the <b>+</b> and <b>&minus;</b> buttons at the top left of the map (<b>&#8635;</b> resets the view).",
               "<b>Move the map</b>: use the <b>arrows &#8593; &#8595; &#8592; &#8594;</b> at the bottom right of the map &mdash; each click shifts it right away.",
               "<b>Language</b>: the <b>IT / EN</b> button at the top right switches language.",
               "<b>Seas and oceans</b>: their names are written on the map; zoom in to read them better."
             ] : [
               "<b>Scegli un Paese</b>: clicca su un Paese sulla mappa (o nell'elenco in fondo) per vedere le sue informazioni. Una freccia blu indica dove si trova.",
-              "<b>Vedi la scheda del Paese</b>: dopo aver scelto un Paese, <b>scorri in basso</b> (sotto la mappa) per leggere tutti i suoi dati: bandiera, capitale, popolazione, dati economici e altro. I pulsanti <b>Immagini</b> e <b>Descrizione</b> aprono le foto e una breve presentazione.",
+              "<b>Vedi la scheda del Paese</b>: dopo aver scelto un Paese, <b>scorri in basso</b> (sotto la mappa) per leggere tutti i suoi dati: bandiera, capitale, popolazione, dati economici e altro. I pulsanti <b>Immagini</b> e <b>Descrizione</b> aprono le foto e una breve presentazione con i Paesi confinanti; <b>Strade</b> apre la capitale su Google Maps.",
               "<b>Ingrandisci</b>: usa i pulsanti <b>+</b> e <b>&minus;</b> in alto a sinistra sulla mappa (<b>&#8635;</b> riporta alla vista iniziale).",
               "<b>Sposta la mappa</b>: usa le <b>frecce &#8593; &#8595; &#8592; &#8594;</b> in basso a destra sulla mappa &mdash; ogni clic la sposta subito.",
               "<b>Lingua</b>: il pulsante <b>IT / EN</b> in alto a destra cambia la lingua.",
@@ -602,13 +602,81 @@
                 .then(function (r) { if (!r.ok) throw new Error("wikipedia"); return r.json(); })
                 .then(function (j) {
                   clearTimeout(timer);
-                  var pg = j.query.pages[0], t = (pg.extract || "").replace(/\s*\(\s*[;,\s]*\)/g, "").trim();
+                  var pg = j.query.pages[0], t = (pg.extract || "").replace(/\s*\(\s*[;,\s]*\)/g, "").replace(/[;,\s]+\)/g, ")").trim();
                   if (!t) throw new Error("vuota");
                   return t.split(/\n+/).filter(function (x) { return x.trim(); });
                 })
                 .catch(function (e) { clearTimeout(timer); delete descCache[k]; throw e; });
             }
             return descCache[k];
+          }
+          // Seleziona un Paese come se lo si cliccasse sulla mappa
+          function selezionaPaese(code) {
+            var f = document.querySelector('.country-shape[data-country-iso="' + code + '"]');
+            if (f) f.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: window }));
+          }
+          // Coordinate delle capitali (ISO3 + latitudine,longitudine), da Wikidata
+          var COORD = {};
+          ("ABW12.519,-70.036 AFG34.533,69.166 AGO-8.815,13.23 AIA18.221,-63.052 ALA60.099,19.944 ALB41.328,19.818 "
+            + "AND42.507,1.522 ARE24.451,54.397 ARG-34.6,-58.382 ARM40.181,44.514 ASM-14.279,-170.701 ATF-49.35,70.217 "
+            + "ATG17.121,-61.845 AUS-35.293,149.127 AUT48.208,16.372 AZE40.367,49.835 BDI-3.428,29.925 BEL50.847,4.352 "
+            + "BEN6.483,2.617 BES12.151,-68.276 BFA12.369,-1.528 BGD23.729,90.394 BGR42.698,23.322 BHR26.217,50.583 "
+            + "BHS25.078,-77.339 BIH43.856,18.413 BLM17.899,-62.849 BLR53.902,27.562 BLZ17.25,-88.767 BMU32.295,-64.783 "
+            + "BOL-19.047,-65.26 BRA-15.794,-47.883 BRB13.098,-59.617 BRN4.917,114.917 BTN27.471,89.634 BWA-24.657,25.909 "
+            + "CAF4.373,18.563 CAN45.425,-75.695 CCK-12.187,96.828 CHE46.948,7.447 CHL-33.438,-70.65 CHN39.904,116.408 "
+            + "CIV6.816,-5.274 CMR3.858,11.518 COD-4.322,15.312 COG-4.269,15.271 COK-21.207,-159.771 COL4.61,-74.082 "
+            + "COM-11.704,43.254 CPV14.918,-23.509 CRI9.933,-84.08 CUB23.137,-82.359 CUW12.108,-68.935 CXR-10.422,105.678 "
+            + "CYM19.296,-81.382 CYP35.172,33.365 CZE50.087,14.421 DEU52.517,13.383 DJI11.595,43.148 DMA15.3,-61.383 "
+            + "DNK55.676,12.569 DOM18.462,-69.936 DZA36.776,3.059 ECU-0.22,-78.513 EGY30.044,31.236 ERI15.333,38.917 "
+            + "ESH27.15,-13.203 ESP40.417,-3.703 EST59.437,24.745 ETH9.036,38.752 FIN60.171,24.938 FJI-18.127,178.44 "
+            + "FLK-51.694,-57.85 FRA48.857,2.352 FRO62.01,-6.771 FSM6.918,158.185 GAB0.408,9.44 GBR51.507,-0.128 "
+            + "GEO41.722,44.792 GGY49.46,-2.552 GHA5.556,-0.197 GIB36.14,-5.35 GIN9.509,-13.712 GLP15.997,-61.733 "
+            + "GMB13.453,-16.578 GNB11.86,-15.583 GNQ1.592,10.822 GRC37.984,23.728 GRD12.053,-61.753 GRL64.175,-51.733 "
+            + "GTM14.642,-90.513 GUF4.939,-52.335 GUM13.483,144.75 GUY6.806,-58.151 HKG22.282,114.158 HND14.106,-87.205 "
+            + "HRV45.813,15.977 HTI18.547,-72.34 HUN47.498,19.041 IDN-6.175,106.827 IMN54.15,-4.478 IND28.614,77.209 "
+            + "IOT-7.313,72.411 IRL53.35,-6.26 IRN35.689,51.39 IRQ33.315,44.366 ISL64.147,-21.935 ISR31.777,35.234 "
+            + "ITA41.893,12.483 JAM17.971,-76.793 JEY49.186,-2.11 JOR31.931,35.926 JPN35.689,139.692 KAZ51.133,71.433 "
+            + "KEN-1.286,36.817 KGZ42.867,74.567 KHM11.57,104.921 KIR1.333,172.967 KNA17.298,-62.734 KOR37.56,126.99 "
+            + "KWT29.375,47.98 LAO17.98,102.63 LBN33.887,35.513 LBR6.311,-10.805 LBY32.888,13.188 LCA14.011,-60.989 "
+            + "LIE47.141,9.522 LKA6.927,79.861 LSO-29.31,27.48 LTU54.687,25.28 LUX49.611,6.13 LVA56.947,24.107 "
+            + "MAF18.067,-63.085 MAR34.021,-6.841 MCO43.731,7.42 MDA47.023,28.835 MDG-18.91,47.525 MDV4.175,73.508 "
+            + "MEX19.433,-99.133 MHL7.092,171.38 MKD41.996,21.432 MLI12.646,-7.992 MLT35.898,14.512 MMR19.747,96.115 "
+            + "MNE42.441,19.263 MNG47.921,106.906 MNP15.212,145.755 MOZ-25.969,32.573 MRT18.086,-15.979 MSR16.706,-62.216 "
+            + "MTQ14.6,-61.067 MUS-20.162,57.499 MWI-13.986,33.768 MYS3.148,101.695 MYT-12.781,45.232 NAM-22.57,17.084 "
+            + "NCL-22.267,166.45 NER13.515,2.118 NFK-29.05,167.967 NGA9.056,7.491 NIC12.155,-86.274 NIU-19.056,-169.921 "
+            + "NLD52.367,4.883 NOR59.913,10.739 NPL27.71,85.32 NRU-0.548,166.921 NZL-41.289,174.777 OMN23.614,58.592 "
+            + "PAK33.699,73.037 PAN8.971,-79.535 PCN-25.067,-130.1 PER-12.06,-77.037 PHL14.596,120.977 PLW7.501,134.624 "
+            + "PNG-9.479,147.149 POL52.23,21.011 PRI18.465,-66.117 PRK39.017,125.748 PRT38.708,-9.139 PRY-25.28,-57.634 "
+            + "PSE31.897,35.202 PYF-17.54,-149.569 QAT25.286,51.529 REU-20.879,55.448 ROU44.413,26.098 RUS55.751,37.617 "
+            + "RWA-1.952,30.115 SAU24.638,46.715 SDN15.603,32.527 SEN14.673,-17.432 SGP1.3,103.8 SGS-54.283,-36.494 "
+            + "SHN-15.925,-5.718 SJM78.22,15.64 SLB-9.433,159.95 SLE8.487,-13.236 SLV13.698,-89.191 SMR43.932,12.448 "
+            + "SOM2.039,45.342 SPM46.778,-56.178 SRB44.818,20.457 SSD4.854,31.582 STP0.338,6.728 SUR5.867,-55.167 "
+            + "SVK48.152,17.109 SVN46.051,14.506 SWE59.329,18.069 SWZ-26.446,31.206 SXM18.024,-63.043 SYC-4.624,55.454 "
+            + "SYR33.513,36.292 TCA21.46,-71.141 TCD12.11,15.05 TGO6.13,1.216 THA13.75,100.517 TJK38.573,68.786 "
+            + "TKM37.95,58.383 TLS-8.554,125.578 TON-21.134,-175.202 TTO10.667,-61.517 TUN36.801,10.18 TUR39.936,32.839 "
+            + "TUV-8.521,179.198 TWN25.038,121.563 TZA-6.184,35.746 UGA0.314,32.581 UKR50.45,30.524 UNK42.663,21.162 "
+            + "URY-34.906,-56.191 USA38.895,-77.037 UZB41.311,69.28 VAT41.904,12.453 VCT13.155,-61.227 VEN10.506,-66.914 "
+            + "VGB18.433,-64.617 VIR18.35,-64.95 VNM21.024,105.841 VUT-17.733,168.317 WLF-13.283,-176.174 WSM-13.833,-171.833 "
+            + "YEM15.35,44.2 ZAF-25.746,28.188 ZMB-15.417,28.283 ZWE-17.829,31.052 ").split(" ").forEach(function (x) {
+            if (x) COORD[x.slice(0, 3)] = x.slice(3);
+          });
+          // Pulsante "Strade" accanto alla capitale: Google Maps sulla città, a livello delle vie
+          function addStrade(facts, code) {
+            var cella = facts.firstElementChild, xy = COORD[code];
+            if (!cella) return;
+            var a = cella.querySelector(".wa-strade");
+            if (!xy) { if (a) a.remove(); return; }
+            var citta = (cella.querySelector("strong") || {}).textContent || "";
+            var url = "https://www.google.com/maps/@?api=1&map_action=map&center=" + encodeURIComponent(xy) + "&zoom=15&hl=" + LANG;
+            if (!a) {
+              a = document.createElement("a");
+              a.className = "wa-strade"; a.target = "_blank"; a.rel = "noopener noreferrer";
+              a.textContent = (EN ? "Streets" : "Strade") + " \u2197";
+              cella.appendChild(a);
+            }
+            if (a.getAttribute("href") !== url) a.setAttribute("href", url);
+            var tt = citta + (EN ? " on Google Maps" : " su Google Maps");
+            if (a.title !== tt) { a.title = tt; a.setAttribute("aria-label", (EN ? "Streets: " : "Strade: ") + tt); }
           }
           // Finestra "Descrizione": introduzione della voce di Wikipedia, caricata solo al clic
           function apriDescrizione(code, nome) {
@@ -632,7 +700,19 @@
               var et = document.createElement("strong");
               et.textContent = vicini.length ? (EN ? "Land borders with: " : "Confina con: ") : (EN ? "Land borders: " : "Confini terrestri: ");
               conf.appendChild(et);
-              conf.appendChild(document.createTextNode(vicini.length ? vicini.join(", ") + "." : (EN ? "none." : "nessuno.")));
+              if (!vicini.length) conf.appendChild(document.createTextNode(EN ? "none." : "nessuno."));
+              vicini.forEach(function (v2, n2) {
+                // Cliccabile se il Paese c'è sulla mappa (la Guyana francese, ad es., fa parte della Francia)
+                var forma = document.querySelector('.country-shape[data-country-iso="' + v2.code + '"]');
+                if (forma) {
+                  var bv = document.createElement("button");
+                  bv.type = "button"; bv.textContent = v2.nome;
+                  bv.title = (EN ? "Go to " : "Vai a: ") + v2.nome;
+                  bv.addEventListener("click", function () { chiudi(); selezionaPaese(v2.code); });
+                  conf.appendChild(bv);
+                } else conf.appendChild(document.createTextNode(v2.nome));
+                conf.appendChild(document.createTextNode(n2 < vicini.length - 1 ? ", " : "."));
+              });
             } else conf.remove();
             ov.querySelector(".wa-help-ok").textContent = EN ? "Close" : "Chiudi";
             link.textContent = (EN ? "Continue on Wikipedia" : "Continua su Wikipedia") + " \u2197";
@@ -729,6 +809,7 @@
               }
             } else if (flagEx) { flagEx.remove(); }
             addAzioni(aside, code);
+            addStrade(facts, code);
             var dr = demoRows(code), er = econRows(code);
             var densAvail = !!(window.__waDens && window.__waDens[code] != null);
             var haveDemo = !!(demoEx && demoEx.getAttribute("data-code") === code && demoEx.getAttribute("data-dens") === (densAvail ? "1" : "0"));
@@ -929,6 +1010,12 @@
       .wa-azioni .wa-foto, .wa-azioni .wa-descr { display: inline-block; margin: 0; padding: 10px 16px; border: 0; border-radius: 20px; background: #12253b; color: #f3efe6; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.3; font-weight: 600; text-decoration: none; cursor: pointer; }
       .wa-azioni .wa-foto:hover, .wa-azioni .wa-descr:hover { background: #1c3350; }
       .wa-azioni .wa-foto:focus-visible, .wa-azioni .wa-descr:focus-visible { outline: 2px solid #c9352a; outline-offset: 2px; }
+      /* "Strade": Google Maps sulla capitale */
+      .wa-strade { justify-self: start; align-self: start; display: inline-block; margin-top: 3px; padding: 5px 12px; border: 1.5px solid #0b4fd6; border-radius: 16px; color: #0b4fd6; background: #fff; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 13px; line-height: 1.3; font-weight: 600; text-decoration: none; white-space: nowrap; }
+      .wa-strade:hover { background: #0b4fd6; color: #fff; }
+      .wa-strade:focus-visible, .wa-desc-conf button:focus-visible { outline: 2px solid #c9352a; outline-offset: 2px; }
+      .wa-desc-conf button { display: inline; padding: 0; border: 0; background: none; color: #0b4fd6; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      .wa-desc-conf button:hover { color: #c9352a; }
       /* Finestra "Descrizione" */
       .wa-desc .wa-help-card { max-width: 640px; display: flex; flex-direction: column; overflow: hidden; }
       .wa-desc .wa-help-card h3 { font-size: 28px; padding-right: 30px; }
