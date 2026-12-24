@@ -67,10 +67,12 @@ Le poche patch al bundle sono elencate nella sezione seguente.
   - **Descrizione** (`.wa-descr`): `apriDescrizione()` apre una finestra con l'introduzione della voce di Wikipedia
     (API `action=query&prop=extracts`, licenza CC BY-SA indicata) e il link alla voce. I titoli diversi dal nome usato
     dall'app stanno in `VOCE_IT` / `VOCE_EN`, verificati con Wikidata; `null` = voce solo in inglese (3 territori).
-    Se Wikipedia non risponde restano un avviso e il link. In cima alla finestra c'è il riquadro **"Confina con"**
-    (`.wa-desc-conf`): nomi da `window.__waConf`, costruito in `loadCountries()` dal campo `borders`.
-    I nomi sono cliccabili: `selezionaPaese(iso3)` chiude la finestra e seleziona il Paese (simula il `mousedown` sulla
-    sua forma). Restano testo semplice quelli assenti dalla mappa (es. Guyana francese).
+    Se Wikipedia non risponde restano un avviso e il link. In cima alla finestra c'è il
+    pulsante **"Confini"** (`.wa-desc-conf`), oppure "Nessun confine terrestre".
+  - **Confini sulla mappa** (`mostraConfini(iso3)`): chiude la finestra, inquadra il Paese, colora i vicini in giallo
+    (attributo `data-vicino`), scrive i nomi (`.wa-nomi`, posizioni da `puntiNome()`, mai sovrapposti) e apre in basso il
+    riquadro `.wa-confini` con i nomi cliccabili (`selezionaPaese()`). Vicini da `window.__waConf` (campo `borders`).
+    Si esce con ×, "Mondo intero" o scegliendo un altro Paese (`chiudiConfini()`).
 - **Pulsante "Strade"** (`.wa-strade`, 24/12/2026) sotto la capitale: `addStrade()` apre Google Maps centrato sulla città
   (zoom 15). Coordinate nella tabella `COORD`, da Wikidata; chi non ha capitale non ha il pulsante.
 - **Capitali, valute e lingue in italiano** (24/12/2026): tabelle `CAPITALI` (per ISO3, solo dove il nome cambia),
@@ -99,15 +101,16 @@ Le poche patch al bundle sono elencate nella sezione seguente.
   un puntino, si trovano subito. Iniettata in `updateArrow()` (nello script di `index.html`): trova il path
   `.country-shape.is-selected`, ne prende la terra principale con `corpo()` e ci mette sopra la freccia, come figlia
   dello stesso gruppo SVG dei Paesi (segue zoom e trascinamenti). NON tocca il bundle.
-- **Zoom automatico sul Paese scelto** (24/12/2026): `zoomPaese()` in `index.html` avvicina la mappa (animazione 700 ms, `vola()`)
-  al riquadro calcolato da `corpo()` (terra principale + isole vicine; esclusi Guyana francese e simili). Da 150% a 2400%.
+- **La freccia blu allarga il Paese** (24/12/2026): `zoomPaese()` avvicina la mappa (animazione 700 ms, `vola()`) al riquadro
+  calcolato da `corpo()` (terra principale + isole vicine; esclusi Guyana francese e simili); ogni altro clic allarga di 1,4
+  volte, fino al 3000%. La sola scelta di un Paese NON ingrandisce (Filippo non vuole lo zoom automatico): `mostraScelta()`
+  torna al mondo intero solo se il Paese scelto sarebbe fuori vista.
   L'animazione muove direttamente il gruppo SVG e solo alla fine allinea lo stato React con `window.__waVista` (patch 17).
-  All'apertura dell'app resta il mondo intero. Il pulsante **"Mondo intero"** (`.wa-mondo`) compare solo da vicino.
+  Il pulsante **"Mondo intero"** (`.wa-mondo`) compare solo da vicino.
   `adattaScala()` tiene costanti freccia e nomi dei mari oltre il 200% (variabile CSS `--k`) e toglie il planisfero
   decorativo di sfondo (classe `wa-vicino`).
-- **Paesi piccoli più facili da cliccare** (24/12/2026): la freccia blu è cliccabile (`clicFreccia()`): da lontano avvicina la
-  mappa al Paese, da vicino apre la "Descrizione". Un clic sul mare entro 14 px da un Paese minuscolo lo seleziona
-  (`piccoloVicino()`).
+- **Paesi piccoli più facili da cliccare** (24/12/2026): un clic sul mare entro 14 px da un Paese minuscolo lo seleziona
+  (`piccoloVicino()`); se è già selezionato, vale come un clic sulla freccia.
 - **Leggibilità dossier**: testi ingranditi (etichette, valori, nota) via CSS.
 - **Mappa**: zoom iniziale 150%, vista che mostra tutto il nord tagliando solo il fondo dell'Antartide;
   la rotella scorre la pagina (zoom con i pulsanti +/−); manina del cursore più piccola;
