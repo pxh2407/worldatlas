@@ -67,7 +67,11 @@ Le poche patch al bundle sono elencate nella sezione seguente.
   - **Descrizione** (`.wa-descr`): `apriDescrizione()` apre una finestra con l'introduzione della voce di Wikipedia
     (API `action=query&prop=extracts`, licenza CC BY-SA indicata) e il link alla voce. I titoli diversi dal nome usato
     dall'app stanno in `VOCE_IT` / `VOCE_EN`, verificati con Wikidata; `null` = voce solo in inglese (3 territori).
-    Se Wikipedia non risponde restano un avviso e il link.
+    Se Wikipedia non risponde restano un avviso e il link. In cima alla finestra c'è il riquadro **"Confina con"**
+    (`.wa-desc-conf`): nomi da `window.__waConf`, costruito in `loadCountries()` dal campo `borders`.
+- **Capitali, valute e lingue in italiano** (24/12/2026): tabelle `CAPITALI` (per ISO3, solo dove il nome cambia),
+  `VALUTE` (per codice valuta) e `LANGN2`, applicate da `localize()` solo in IT. `VALUTA1` sceglie la valuta
+  principale dove il dataset ne elenca molte in ordine alfabetico (Zimbabwe, Palestina).
 - **Sfondo dossier bianco**: `aside.dossier { background:#fff }` e `aside.dossier::after { background-image:none }`
   (rimossa la texture della mappa color crema).
 - **Confini della mappa = linea bianca sottile**: `.country-shape { stroke:#fff; stroke-width:0.75px;

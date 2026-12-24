@@ -41,6 +41,7 @@
           "Central Asia": "Asia centrale", "Eastern Asia": "Asia orientale",
           "South-Eastern Asia": "Asia sud-orientale", "Southern Asia": "Asia meridionale",
           "Western Asia": "Asia occidentale",
+          "Central Europe": "Europa centrale", "Southeast Europe": "Europa sud-orientale", "North America": "America settentrionale",
           "Eastern Europe": "Europa orientale", "Northern Europe": "Europa settentrionale",
           "Southern Europe": "Europa meridionale", "Western Europe": "Europa occidentale",
           "Australia and New Zealand": "Australia e Nuova Zelanda",
@@ -68,6 +69,81 @@
           "Khmer": "Khmer", "Lao": "Lao", "Sinhala": "Singalese", "Tamil": "Tamil"
         };
 
+        // Altre lingue, capitali (per codice ISO3) e valute (per codice) in italiano
+        var LANGN2 = {
+          "Aramaic": "Aramaico", "Austro-Bavarian German": "Tedesco austro-bavarese", "Azerbaijani": "Azero",
+          "Belarusian": "Bielorusso", "Belizean Creole": "Creolo del Belize", "Berber": "Berbero", "Bosnian": "Bosniaco",
+          "Carolinian": "Caroliniano", "Catalan": "Catalano", "Comorian": "Comoriano",
+          "Cook Islands Māori": "Maori delle Isole Cook", "Fiji Hindi": "Hindi delle Figi", "Fijian": "Figiano",
+          "Filipino": "Filippino", "Greenlandic": "Groenlandese", "Haitian Creole": "Creolo haitiano", "Hassaniya": "Hassaniyya",
+          "Jamaican Patois": "Patois giamaicano", "Kazakh": "Kazako", "Kyrgyz": "Kirghiso", "Latin": "Latino",
+          "Luxembourgish": "Lussemburghese", "Malagasy": "Malgascio", "Maldivian": "Maldiviano", "Manx": "Mannese",
+          "Mauritian Creole": "Creolo mauriziano", "Moldavian": "Moldavo", "Montenegrin": "Montenegrino", "Māori": "Maori",
+          "Nauru": "Nauruano", "New Zealand Sign Language": "Lingua dei segni neozelandese", "Niuean": "Niueano",
+          "Norfuk": "Norfolkese", "Northern Ndebele": "Ndebele del nord", "Northern Sotho": "Sotho del nord",
+          "Norwegian Bokmål": "Norvegese bokmål", "Norwegian Nynorsk": "Norvegese nynorsk", "Palauan": "Palauano",
+          "Persian (Farsi)": "Persiano (farsi)", "Romansh": "Romancio", "Samoan": "Samoano",
+          "Seychellois Creole": "Creolo delle Seychelles", "Sorani": "Curdo sorani", "Southern Ndebele": "Ndebele del sud",
+          "Southern Sotho": "Sotho del sud", "Swiss German": "Tedesco svizzero", "Tajik": "Tagiko", "Tigrinya": "Tigrino",
+          "Tokelauan": "Tokelauano", "Tongan": "Tongano", "Turkmen": "Turkmeno", "Tuvaluan": "Tuvaluano",
+          "Upper Guinea Creole": "Creolo della Guinea-Bissau", "Uzbek": "Uzbeko",
+          "Zimbabwean Sign Language": "Lingua dei segni dello Zimbabwe"
+        };
+        for (var ln in LANGN2) LANGN[ln] = LANGN2[ln];
+        var CAPITALI = {
+          ARM: "Erevan", IRL: "Dublino", HRV: "Zagabria", BEL: "Bruxelles", BGD: "Dacca", CHE: "Berna", CHN: "Pechino", CUB: "L'Avana", CZE: "Praga",
+          DEU: "Berlino", DJI: "Gibuti", DNK: "Copenaghen", DZA: "Algeri", EGY: "Il Cairo", ETH: "Addis Abeba", FRA: "Parigi",
+          GBR: "Londra", GIB: "Gibilterra", GRC: "Atene", GTM: "Città del Guatemala", GUF: "Caienna", HKG: "Victoria",
+          IDN: "Giacarta", IND: "Nuova Delhi", IRN: "Teheran", ISL: "Reykjavík", ISR: "Gerusalemme", ITA: "Roma", KOR: "Seul",
+          KWT: "Città del Kuwait", KIR: "Tarawa Sud", LUX: "Lussemburgo", MEX: "Città del Messico", MLT: "La Valletta",
+          OMN: "Mascate", PAN: "Panama", POL: "Varsavia", PRT: "Lisbona", ROU: "Bucarest", RUS: "Mosca", SAU: "Riad",
+          SMR: "Città di San Marino", SOM: "Mogadiscio", SRB: "Belgrado", SVN: "Lubiana", SWE: "Stoccolma", SYR: "Damasco",
+          TUN: "Tunisi", TKM: "Aşgabat", UKR: "Kiev", USA: "Washington", VAT: "Città del Vaticano", NPL: "Katmandu",
+          BRA: "Brasilia"
+        };
+        var VALUTE = {
+          AED: "Dirham degli Emirati Arabi Uniti", AFN: "Afghani afghano", ALL: "Lek albanese", AMD: "Dram armeno",
+          AOA: "Kwanza angolano", ARS: "Peso argentino", AUD: "Dollaro australiano", AWG: "Fiorino arubano", AZN: "Manat azero",
+          BAM: "Marco bosniaco convertibile", BBD: "Dollaro di Barbados", BDT: "Taka bengalese", BHD: "Dinaro del Bahrein",
+          BIF: "Franco del Burundi", BMD: "Dollaro delle Bermuda", BND: "Dollaro del Brunei", BOB: "Boliviano",
+          BRL: "Real brasiliano", BSD: "Dollaro delle Bahamas", BTN: "Ngultrum del Bhutan", BWP: "Pula del Botswana",
+          BYN: "Rublo bielorusso", BZD: "Dollaro del Belize", CAD: "Dollaro canadese", CDF: "Franco congolese",
+          CHF: "Franco svizzero", CKD: "Dollaro delle Isole Cook", CLP: "Peso cileno", CNY: "Yuan cinese",
+          COP: "Peso colombiano", CRC: "Colón costaricano", CUP: "Peso cubano", CVE: "Escudo capoverdiano", CZK: "Corona ceca",
+          DJF: "Franco gibutiano", DKK: "Corona danese", DOP: "Peso dominicano", DZD: "Dinaro algerino",
+          EGP: "Sterlina egiziana", ERN: "Nakfa eritreo", ETB: "Birr etiope", EUR: "Euro", FJD: "Dollaro delle Figi",
+          FKP: "Sterlina delle Falkland", FOK: "Corona faroese", GBP: "Sterlina britannica", GEL: "Lari georgiano",
+          GGP: "Sterlina di Guernsey", GHS: "Cedi ghanese", GIP: "Sterlina di Gibilterra", GMD: "Dalasi gambiano",
+          GNF: "Franco guineano", GTQ: "Quetzal guatemalteco", GYD: "Dollaro della Guyana", HKD: "Dollaro di Hong Kong",
+          HNL: "Lempira honduregna", HTG: "Gourde haitiano", HUF: "Fiorino ungherese", IDR: "Rupia indonesiana",
+          ILS: "Nuovo siclo israeliano", IMP: "Sterlina di Man", INR: "Rupia indiana", IQD: "Dinaro iracheno",
+          IRR: "Rial iraniano", ISK: "Corona islandese", JEP: "Sterlina di Jersey", JMD: "Dollaro giamaicano",
+          JOD: "Dinaro giordano", JPY: "Yen giapponese", KES: "Scellino keniota", KGS: "Som kirghiso", KHR: "Riel cambogiano",
+          KID: "Dollaro di Kiribati", KMF: "Franco delle Comore", KPW: "Won nordcoreano", KRW: "Won sudcoreano",
+          KWD: "Dinaro kuwaitiano", KYD: "Dollaro delle Cayman", KZT: "Tenge kazako", LAK: "Kip laotiano", LBP: "Lira libanese",
+          LKR: "Rupia singalese", LRD: "Dollaro liberiano", LSL: "Loti del Lesotho", LYD: "Dinaro libico",
+          MAD: "Dirham marocchino", MDL: "Leu moldavo", MGA: "Ariary malgascio", MKD: "Denar macedone", MMK: "Kyat birmano",
+          MNT: "Tögrög mongolo", MOP: "Pataca di Macao", MRU: "Ouguiya mauritana", MUR: "Rupia mauriziana",
+          MVR: "Rufiyaa delle Maldive", MWK: "Kwacha malawiano", MXN: "Peso messicano", MYR: "Ringgit malese",
+          MZN: "Metical mozambicano", NAD: "Dollaro namibiano", NGN: "Naira nigeriana", NIO: "Córdoba nicaraguense",
+          NOK: "Corona norvegese", NPR: "Rupia nepalese", NZD: "Dollaro neozelandese", OMR: "Rial dell'Oman",
+          PAB: "Balboa panamense", PEN: "Sol peruviano", PGK: "Kina papuana", PHP: "Peso filippino", PKR: "Rupia pakistana",
+          PLN: "Złoty polacco", PYG: "Guaraní paraguaiano", QAR: "Riyal del Qatar", RON: "Leu romeno", RSD: "Dinaro serbo",
+          RUB: "Rublo russo", RWF: "Franco ruandese", SAR: "Riyal saudita", SBD: "Dollaro delle Isole Salomone",
+          SCR: "Rupia delle Seychelles", SDG: "Sterlina sudanese", SEK: "Corona svedese", SGD: "Dollaro di Singapore",
+          SHP: "Sterlina di Sant'Elena", SLE: "Leone sierraleonese", SOS: "Scellino somalo", SRD: "Dollaro surinamese",
+          SSP: "Sterlina sudsudanese", STN: "Dobra di São Tomé e Príncipe", SYP: "Lira siriana", SZL: "Lilangeni dello eSwatini",
+          THB: "Baht thailandese", TJS: "Somoni tagiko", TMT: "Manat turkmeno", TND: "Dinaro tunisino", TOP: "Paʻanga tongano",
+          TRY: "Lira turca", TTD: "Dollaro di Trinidad e Tobago", TVD: "Dollaro di Tuvalu", TWD: "Nuovo dollaro taiwanese",
+          TZS: "Scellino tanzaniano", UAH: "Grivnia ucraina", UGX: "Scellino ugandese", USD: "Dollaro statunitense",
+          UYU: "Peso uruguaiano", UZS: "Soʻm uzbeko", VES: "Bolívar venezuelano", VND: "Đồng vietnamita", VUV: "Vatu di Vanuatu",
+          WST: "Tala samoano", XAF: "Franco CFA dell'Africa centrale", XCD: "Dollaro dei Caraibi orientali",
+          XCG: "Fiorino caraibico", XOF: "Franco CFA dell'Africa occidentale", XPF: "Franco CFP", YER: "Rial yemenita",
+          ZAR: "Rand sudafricano", ZMW: "Kwacha zambiano", ZWG: "Zimbabwe Gold"
+        };
+        // La scheda mostra una sola valuta: dove sono tante, quella principale
+        var VALUTA1 = { ZWE: "ZWG", PSE: "ILS" };
+
         var ISO_URL = "https://raw.githubusercontent.com/mledoze/countries/master/countries.json";
 
         function cap(s) {
@@ -85,6 +161,8 @@
             }
             if (c.region && REGION[c.region]) c.region = REGION[c.region];
             if (c.subregion && SUBREGION[c.subregion]) c.subregion = SUBREGION[c.subregion];
+            if (CAPITALI[c.cca3] && c.capital && c.capital.length) c.capital[0] = CAPITALI[c.cca3];
+            for (var cu in (c.currencies || {})) if (VALUTE[cu]) c.currencies[cu].name = VALUTE[cu];
             if (c.languages && typeof c.languages === "object") {
               for (var k in c.languages) {
                 if (LANGN[c.languages[k]]) c.languages[k] = LANGN[c.languages[k]];
@@ -138,6 +216,8 @@
                 // Densità (ab./km²) calcolata al volo da popolazione e superficie
                 if (c.cca3 && c.area > 0 && c.population) (window.__waDens = window.__waDens || {})[c.cca3] = c.population / c.area;
                 // Codice bandiera (ISO2 minuscolo) per l'immagine locale in ./flags/
+                var v1 = VALUTA1[c.cca3];
+                if (v1 && c.currencies && c.currencies[v1]) { var soloV = {}; soloV[v1] = c.currencies[v1]; c.currencies = soloV; }
                 if (c.cca3 && c.cca2) (window.__waFlag = window.__waFlag || {})[c.cca3] = c.cca2.toLowerCase();
                 var it = c.translations && c.translations.ita && c.translations.ita.common;
                 if (it) it = cap(it);
@@ -168,6 +248,13 @@
                 }
               }
               window.__waCont = cont;
+              // Paesi confinanti (nomi nella lingua scelta, in ordine alfabetico), per la finestra "Descrizione"
+              window.__waConf = {};
+              list.forEach(function (c) {
+                if (c && c.cca3 && Array.isArray(c.borders)) window.__waConf[c.cca3] = c.borders.map(function (b) {
+                  return (window.__waNome && window.__waNome[b]) || b;
+                }).sort(function (x, y) { return x.localeCompare(y, LANG); });
+              });
               if (IT) localize(list, iso);
               return { list: list, iso: iso, byName: byName, cont: cont, n2c: n2c };
             });
@@ -530,7 +617,7 @@
             ov.className = "wa-help-overlay wa-desc";
             ov.innerHTML = '<div class="wa-help-card" role="dialog" aria-modal="true" aria-labelledby="wa-desc-t">'
               + '<button class="wa-help-close" type="button" aria-label="' + (EN ? "Close" : "Chiudi") + '">&times;</button>'
-              + '<h3 id="wa-desc-t"></h3><div class="wa-desc-testo" aria-live="polite"></div>'
+              + '<h3 id="wa-desc-t"></h3><div class="wa-desc-corpo" tabindex="0"><p class="wa-desc-conf"></p><div class="wa-desc-testo" aria-live="polite"></div></div>'
               + '<div class="wa-desc-fondo"><a target="_blank" rel="noopener noreferrer"></a><button class="wa-help-ok" type="button"></button></div>'
               + '<p class="wa-desc-fonte"></p></div>';
             var testo = ov.querySelector(".wa-desc-testo"), link = ov.querySelector("a"), fonte = ov.querySelector(".wa-desc-fonte");
@@ -539,6 +626,14 @@
               l.forEach(function (x) { var q = document.createElement("p"); q.textContent = x; testo.appendChild(q); });
             }
             ov.querySelector("h3").textContent = nome;
+            // Confini terrestri: dai dati dell'app, quindi visibili anche se Wikipedia non risponde
+            var conf = ov.querySelector(".wa-desc-conf"), vicini = window.__waConf && window.__waConf[code];
+            if (vicini) {
+              var et = document.createElement("strong");
+              et.textContent = vicini.length ? (EN ? "Land borders with: " : "Confina con: ") : (EN ? "Land borders: " : "Confini terrestri: ");
+              conf.appendChild(et);
+              conf.appendChild(document.createTextNode(vicini.length ? vicini.join(", ") + "." : (EN ? "none." : "nessuno.")));
+            } else conf.remove();
             ov.querySelector(".wa-help-ok").textContent = EN ? "Close" : "Chiudi";
             link.textContent = (EN ? "Continue on Wikipedia" : "Continua su Wikipedia") + " \u2197";
             link.href = "https://" + v.l + ".wikipedia.org/wiki/" + encodeURIComponent(v.t.replace(/ /g, "_"));
@@ -837,7 +932,9 @@
       /* Finestra "Descrizione" */
       .wa-desc .wa-help-card { max-width: 640px; display: flex; flex-direction: column; overflow: hidden; }
       .wa-desc .wa-help-card h3 { font-size: 28px; padding-right: 30px; }
-      .wa-desc-testo { overflow: auto; min-height: 60px; padding-right: 8px; }
+      .wa-desc-corpo { overflow: auto; min-height: 60px; padding-right: 8px; }
+      .wa-desc-corpo:focus { outline: none; }
+      .wa-desc-corpo .wa-desc-conf { margin: 0 0 16px; padding: 12px 14px; border-left: 4px solid #0b4fd6; border-radius: 4px; background: #e9eef8; font-size: 17px; line-height: 1.5; }
       .wa-desc-testo p { font-size: 17px; line-height: 1.65; margin: 0 0 14px; }
       .wa-desc-fondo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; border-top: 1px solid rgba(18,37,59,.15); }
       .wa-desc-fondo a { color: #0b4fd6; font-size: 16px; font-weight: 600; text-decoration: underline; }
