@@ -92,14 +92,24 @@ Le poche patch al bundle sono elencate nella sezione seguente.
   così vedi tutta la mappa col Paese evidenziato. Sostituisce lo scroll fisso `top:260` del bundle (tolto, patch #11).
 - **Freccia sul Paese selezionato** (`.wa-arrow`): quando selezioni un Paese, un piccolo triangolo stretto (tutto
   blu `#0b4fd6`, pieno, punta in giù) con la **punta sul bordo nord reale** del Paese vicino al centro
-  orizzontale — calcolata campionando il path (`getPointAtLength`) per trovare il punto più alto della sagoma entro
-  una fascia attorno al centro-X (così su forme irregolari come la Cina la punta non resta sospesa sopra il vuoto). Lo
+  orizzontale — dove la verticale per
+  il centro della terra principale incontra il suo bordo superiore (`corpo().prima`; calcolo diretto sui vertici: il vecchio
+  campionamento con `getPointAtLength` bloccava per 2 s sul Canada nei PC lenti). Lo
   indica sulla mappa — così anche i Paesi minuscoli (Kosovo, Vaticano, Singapore…), che come selezione sono solo
   un puntino, si trovano subito. Iniettata in `updateArrow()` (nello script di `index.html`): trova il path
-  `.country-shape.is-selected`, ne calcola il centro con `getBBox()` e ci mette sopra la freccia, come figlia
+  `.country-shape.is-selected`, ne prende la terra principale con `corpo()` e ci mette sopra la freccia, come figlia
   dello stesso gruppo SVG dei Paesi (segue zoom e trascinamenti). NON tocca il bundle.
+- **Zoom automatico sul Paese scelto** (24/12/2026): `zoomPaese()` in `index.html` avvicina la mappa (animazione 700 ms, `vola()`)
+  al riquadro calcolato da `corpo()` (terra principale + isole vicine; esclusi Guyana francese e simili). Da 150% a 2400%.
+  L'animazione muove direttamente il gruppo SVG e solo alla fine allinea lo stato React con `window.__waVista` (patch 17).
+  All'apertura dell'app resta il mondo intero. Il pulsante **"Mondo intero"** (`.wa-mondo`) compare solo da vicino.
+  `adattaScala()` tiene costanti freccia e nomi dei mari oltre il 200% (variabile CSS `--k`) e toglie il planisfero
+  decorativo di sfondo (classe `wa-vicino`).
+- **Paesi piccoli più facili da cliccare** (24/12/2026): la freccia blu è cliccabile (`clicFreccia()`): da lontano avvicina la
+  mappa al Paese, da vicino apre la "Descrizione". Un clic sul mare entro 14 px da un Paese minuscolo lo seleziona
+  (`piccoloVicino()`).
 - **Leggibilità dossier**: testi ingranditi (etichette, valori, nota) via CSS.
-- **Mappa**: zoom fisso a 150%, vista che mostra tutto il nord tagliando solo il fondo dell'Antartide;
+- **Mappa**: zoom iniziale 150%, vista che mostra tutto il nord tagliando solo il fondo dell'Antartide;
   la rotella scorre la pagina (zoom con i pulsanti +/−); manina del cursore più piccola;
   casella di ricerca nascosta.
 - **Testi**: titolo "Esplora il mondo. / Scopri ogni Paese."; sopra l'elenco "Scegli un Paese dall'elenco.".
@@ -132,7 +142,7 @@ Le poche patch al bundle sono elencate nella sezione seguente.
 - **Osservatore del dossier**: `inject()` gira al massimo una volta per fotogramma.
 - **Immagini**: `atlas-mark` 666→12 KB, `atlas-grid` 552→91 KB (stessi nomi). Caratteri Google caricati da
   `index.html` senza bloccare la pagina (tolto l'`@import` dal CSS).
-- **`?v=14`** su JS e CSS in `index.html`: AUMENTARE il numero ogni volta che si modifica uno dei due file.
+- **`?v=15`** (JS) e **`?v=14`** (CSS) in `index.html`: AUMENTARE il numero ogni volta che si modifica uno dei due file.
 - Misure (Chrome con processore rallentato 4×): passaggio del mouse 3213→34 ms, freccia 2914→57 ms,
   zoom 2422→80 ms, scelta Paese 2945→113 ms. Verificati i 258 Paesi in IT ed EN: schede identiche.
 
@@ -164,6 +174,11 @@ Se in futuro si sostituisce `assets/index-*.js` con una nuova build di Manus, ri
     `.country-index`) spostati in `waMappa=_.useMemo(()=>…,[ct,st,v,h,D,E])` e `waElenco=_.useMemo(()=>…,[st,v,h])`,
     dichiarati subito prima di `return z.jsxs("main"`. Tolta la classe `is-hovered` (basta il `:hover` del CSS).
 16. **Capitale mancante:** in `G`, eliminata la ricerca su tutti i nomi (dopo la patch 3 non trovava mai nulla).
+17. **Vista comandabile dall'esterno:** prima di `waMappa=`, aggiungere `waVista=window.__waVista=(I,Rt)=>{F(I),Q(Rt)},`
+18. **Zoom massimo:** in `pt`, `Math.min(4,` → `Math.min(30,`; passo dei pulsanti `X+.1` / `X-.1` →
+    `X+(X>2?X*.1:.1)` / `X-(X>2?X*.1:.1)` (da vicino il 10% di quello attuale).
+19. **Zoom verso il centro:** la funzione `rt` ora ingrandisce attorno al centro della mappa (o al puntatore) usando
+    `getScreenCTM()`; prima i pulsanti +/− ingrandivano verso l'angolo in alto a sinistra.
 
 ## Aggiornare / pubblicare
 

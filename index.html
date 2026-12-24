@@ -416,8 +416,7 @@
               t.setAttribute("text-anchor", "middle");
               t.setAttribute("fill", isO ? "#5f7387" : "#6f8496");
               t.setAttribute("font-style", "italic");
-              t.setAttribute("font-size", isO ? "11" : "7");
-              t.setAttribute("letter-spacing", isO ? "1" : "0.3");
+              t.setAttribute("class", isO ? "wa-oceano" : "wa-mare"); // dimensioni nel CSS
               t.setAttribute("opacity", "0.9");
               t.textContent = EN ? it[2] : it[1];
               grp.appendChild(t);
@@ -437,16 +436,16 @@
           function addHelp() {
             if (document.querySelector(".wa-help-btn")) return;
             var tips = EN ? [
-              "<b>Pick a country</b>: click a country on the map (or in the list below) to see its data. A blue arrow shows where it is.",
+              "<b>Pick a country</b>: click a country on the map (or in the list below) to see its data. A blue arrow shows where it is. If the country is too small, click the arrow.",
               "<b>See the country file</b>: after picking a country, <b>scroll down</b> (below the map) to read all its details: flag, capital, population, economic data and more. The <b>Pictures</b> and <b>Description</b> buttons open photos and a short presentation with the bordering countries; <b>Streets</b> opens the capital on Google Maps.",
-              "<b>Zoom</b>: use the <b>+</b> and <b>&minus;</b> buttons at the top left of the map (<b>&#8635;</b> resets the view).",
+              "<b>Zoom</b>: use the <b>+</b> and <b>&minus;</b> buttons at the top left of the map. When you pick a country the map zooms in by itself; <b>Whole world</b> takes you back.",
               "<b>Move the map</b>: use the <b>arrows &#8593; &#8595; &#8592; &#8594;</b> at the bottom right of the map &mdash; each click shifts it right away.",
               "<b>Language</b>: the <b>IT / EN</b> button at the top right switches language.",
               "<b>Seas and oceans</b>: their names are written on the map; zoom in to read them better."
             ] : [
-              "<b>Scegli un Paese</b>: clicca su un Paese sulla mappa (o nell'elenco in fondo) per vedere le sue informazioni. Una freccia blu indica dove si trova.",
+              "<b>Scegli un Paese</b>: clicca su un Paese sulla mappa (o nell'elenco in fondo) per vedere le sue informazioni. Una freccia blu indica dove si trova. Se il Paese è troppo piccolo, clicca sulla freccia.",
               "<b>Vedi la scheda del Paese</b>: dopo aver scelto un Paese, <b>scorri in basso</b> (sotto la mappa) per leggere tutti i suoi dati: bandiera, capitale, popolazione, dati economici e altro. I pulsanti <b>Immagini</b> e <b>Descrizione</b> aprono le foto e una breve presentazione con i Paesi confinanti; <b>Strade</b> apre la capitale su Google Maps.",
-              "<b>Ingrandisci</b>: usa i pulsanti <b>+</b> e <b>&minus;</b> in alto a sinistra sulla mappa (<b>&#8635;</b> riporta alla vista iniziale).",
+              "<b>Ingrandisci</b>: usa i pulsanti <b>+</b> e <b>&minus;</b> in alto a sinistra sulla mappa. Quando scegli un Paese la mappa si avvicina da sola; <b>Mondo intero</b> riporta alla vista iniziale.",
               "<b>Sposta la mappa</b>: usa le <b>frecce &#8593; &#8595; &#8592; &#8594;</b> in basso a destra sulla mappa &mdash; ogni clic la sposta subito.",
               "<b>Lingua</b>: il pulsante <b>IT / EN</b> in alto a destra cambia la lingua.",
               "<b>Mari e oceani</b>: i loro nomi sono scritti sulla mappa; ingrandendo si leggono meglio."
@@ -510,6 +509,151 @@
             svg.__waNoDrag = true;
             svg.addEventListener("pointermove", function (e) { if (e.isTrusted) e.stopImmediatePropagation(); }, true);
           }
+          // ===== Zoom automatico sul Paese scelto =====
+          var MONDO = { z: 1.5, x: -225, y: -80 }; // vista iniziale, come nel bundle
+          function gruppo() { return document.querySelector(".world-map > g"); }
+          function vista() {
+            var g = gruppo(), m = g && (g.getAttribute("transform") || "").match(/-?[\d.]+(?:e-?\d+)?/g);
+            return m && m.length > 2 ? { x: +m[0], y: +m[1], z: +m[2] } : null;
+          }
+          // Riquadro della parte principale di un Paese: terra più grande, altre terre importanti e isole vicine.
+          // Restano fuori i territori lontani (Guyana francese) e i pezzetti oltre i 180° (Russia, Figi).
+          function corpo(path) {
+            if (path.__waCorpo) return path.__waCorpo;
+            var pezzi = [], x, y, parti = (path.getAttribute("d") || "").split(/(?=M)/);
+            parti.forEach(function (t) {
+              var rel = t.indexOf("l") > 0, n = (t.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || []).map(Number), a = 0;
+              if (n.length < 6) return;
+              var x0 = x = n[0], y0 = y = n[1], r = [x, y, x, y], pt = [x, y];
+              for (var i = 2; i + 1 < n.length; i += 2) {
+                var nx = rel ? x + n[i] : n[i], ny = rel ? y + n[i + 1] : n[i + 1];
+                a += x * ny - nx * y; x = nx; y = ny; pt.push(x, y);
+                r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x); r[3] = Math.max(r[3], y);
+              }
+              a += x * y0 - x0 * y;
+              pezzi.push({ a: Math.abs(a), r: r, pt: pt });
+            });
+            if (!pezzi.length) return null;
+            var m = pezzi.reduce(function (p, q) { return q.a > p.a ? q : p; }), b = m.r.slice();
+            var vicino = 0.35 * Math.max(m.r[2] - m.r[0], m.r[3] - m.r[1]);
+            pezzi.forEach(function (q) {
+              var dx = Math.max(m.r[0] - q.r[2], q.r[0] - m.r[2], 0), dy = Math.max(m.r[1] - q.r[3], q.r[1] - m.r[3], 0);
+              if (q.a >= 0.15 * m.a || Math.max(dx, dy) <= vicino) {
+                b = [Math.min(b[0], q.r[0]), Math.min(b[1], q.r[1]), Math.max(b[2], q.r[2]), Math.max(b[3], q.r[3])];
+              }
+            });
+            return (path.__waCorpo = { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1],
+              prima: { x: m.r[0], y: m.r[1], width: m.r[2] - m.r[0], height: m.r[3] - m.r[1], punti: m.pt } });
+          }
+          // Freccia e nomi dei mari non devono ingigantirsi con lo zoom
+          function adattaScala() {
+            var v = vista(), g = gruppo(); if (!v) return;
+            var k = Math.min(1, 2 / v.z), seas = g.querySelector(".wa-seas"), ar = g.querySelector(".wa-arrow");
+            if (seas && seas.__k !== k) { seas.__k = k; seas.style.setProperty("--k", k); }
+            if (ar) {
+              var t = "translate(" + ar.getAttribute("data-x") + " " + ar.getAttribute("data-y") + ") scale(" + k + ")";
+              if (ar.getAttribute("transform") !== t) ar.setAttribute("transform", t);
+            }
+            var b = document.querySelector(".wa-mondo");
+            if (b) {
+              var lontano = Math.abs(v.z - MONDO.z) > 0.01 || Math.abs(v.x - MONDO.x) > 1 || Math.abs(v.y - MONDO.y) > 1;
+              if (b.hidden === lontano) b.hidden = !lontano;
+              b.parentNode.classList.toggle("wa-vicino", v.z > 1.9); // via il planisfero decorativo di sfondo
+            }
+          }
+          var volo = null; // animazione in corso
+          function arriva() { // conclude subito l'animazione e allinea lo stato dell'app
+            if (!volo) return;
+            var a = volo.a; cancelAnimationFrame(volo.id); volo = null;
+            if (window.__waVista) window.__waVista(a.z, { x: a.x, y: a.y });
+            requestAnimationFrame(adattaScala);
+          }
+          function vola(a) {
+            arriva();
+            var da = vista(), g = gruppo(); if (!da || !window.__waVista) return;
+            if (Math.abs(da.z - a.z) < 0.01 && Math.abs(da.x - a.x) < 0.5 && Math.abs(da.y - a.y) < 0.5) return;
+            volo = { a: a, id: 0 };
+            var calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (calmo || document.hidden) return arriva();
+            // Il punto che finirà al centro viaggia in linea retta sullo schermo mentre lo zoom cresce in proporzione
+            var cx = (450 - a.x) / a.z, cy = (250 - a.y) / a.z, sx = cx * da.z + da.x, sy = cy * da.z + da.y, t0 = null;
+            function passo(t) {
+              if (!volo) return;
+              if (t0 === null) t0 = t;
+              var u = Math.min(1, (t - t0) / 700), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+              if (u >= 1) return arriva();
+              var z = da.z * Math.pow(a.z / da.z, e), px = sx + (450 - sx) * e, py = sy + (250 - sy) * e;
+              g.setAttribute("transform", "translate(" + (px - cx * z) + " " + (py - cy * z) + ") scale(" + z + ")");
+              adattaScala();
+              volo.id = requestAnimationFrame(passo);
+            }
+            volo.id = requestAnimationFrame(passo);
+          }
+          function zoomPaese() {
+            var sel = document.querySelector(".country-shape.is-selected"), svg = document.querySelector(".world-map");
+            var fr = document.querySelector(".map-frame"), b = sel && corpo(sel), m = svg && svg.getScreenCTM();
+            if (!b || !m || !fr) return;
+            var r = fr.getBoundingClientRect(), L = r.width / m.a, H = r.height / m.d; // porzione visibile, in unità della mappa
+            var z = Math.min(0.55 * L / Math.max(b.width, 0.01), 0.55 * H / Math.max(b.height, 0.01));
+            z = Math.max(MONDO.z, Math.min(24, z));
+            vola({ z: +z.toFixed(2), x: 450 - (b.x + b.width / 2) * z, y: 250 - (b.y + b.height / 2) * z });
+          }
+          // Si parte solo a pulsante del mouse rilasciato, così la mappa non scappa sotto il puntatore
+          var premuto = false, inAttesa = false, suFreccia = false, scelta = null;
+          // Clic sul mare accanto a un Paese minuscolo (meno di 16 px sullo schermo): si prende il più vicino, entro 14 px
+          function piccoloVicino(px, py) {
+            var svg = document.querySelector(".world-map"), g = gruppo(), m = g && g.getScreenCTM(), best = null, dist = 14;
+            if (!m) return null;
+            svg.querySelectorAll(".country-shape:not(.is-muted)").forEach(function (f) {
+              var c = corpo(f); if (!c) return; c = c.prima;
+              if (Math.max(c.width * m.a, c.height * m.d) > 16) return;
+              var l = c.x * m.a + m.e, t = c.y * m.d + m.f;
+              var d = Math.hypot(Math.max(l - px, 0, px - l - c.width * m.a), Math.max(t - py, 0, py - t - c.height * m.d));
+              if (d < dist) { dist = d; best = f; }
+            });
+            return best;
+          }
+          function clicFreccia() {
+            var sel = document.querySelector(".country-shape.is-selected"), prima = vista();
+            zoomPaese();
+            // Già da vicino: la freccia apre la descrizione del Paese
+            if (sel && prima && !volo) { var d = document.querySelector(".wa-descr"); if (d) d.click(); }
+          }
+          function chiediZoom() { if (premuto) inAttesa = true; else zoomPaese(); }
+          document.addEventListener("pointerdown", function (e) {
+            premuto = true; arriva();
+            var c = e.target.closest && e.target.closest(".country-shape");
+            suFreccia = !!(e.target.closest && e.target.closest(".wa-arrow")); scelta = null;
+            if (!c && !suFreccia && e.target.closest && e.target.closest(".map-frame") && !e.target.closest("button, .map-controls, .wa-pad")) {
+              c = piccoloVicino(e.clientX, e.clientY);
+              if (c && !c.classList.contains("is-selected")) scelta = c;
+            }
+            if (c && c.classList.contains("is-selected")) inAttesa = true; // di nuovo sullo stesso Paese: ci si riavvicina
+          }, true);
+          ["pointerup", "pointercancel"].forEach(function (n) {
+            document.addEventListener(n, function () {
+              premuto = false;
+              if (n === "pointerup" && suFreccia) setTimeout(clicFreccia, 30);
+              if (n === "pointerup" && scelta) { var f = scelta; setTimeout(function () {
+                f.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: window }));
+              }, 30); }
+              suFreccia = false; scelta = null;
+              if (inAttesa) { inAttesa = false; setTimeout(zoomPaese, 30); }
+            }, true);
+          });
+          document.addEventListener("click", function (e) {
+            var riga = e.target.closest && e.target.closest(".country-row.active");
+            if (riga) setTimeout(function () { scrollToMap(); zoomPaese(); }, 30);
+          }, true);
+          function addMondo() {
+            var fr = document.querySelector(".map-frame");
+            if (!fr || fr.querySelector(".wa-mondo")) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "wa-mondo"; b.hidden = true;
+            b.textContent = EN ? "Whole world" : "Mondo intero";
+            b.addEventListener("click", function () { vola({ z: MONDO.z, x: MONDO.x, y: MONDO.y }); });
+            fr.appendChild(b);
+          }
           // Freccia che indica sulla mappa il Paese selezionato (utile per quelli minuscoli)
           function updateArrow() {
             var svg = document.querySelector(".map-frame svg") || document.querySelector("svg");
@@ -521,31 +665,31 @@
             var key = d.length + ":" + d.slice(0, 24);
             if (ex && ex.getAttribute("data-key") === key) return; // stesso Paese, non ricreare
             if (ex) ex.parentNode.removeChild(ex);
-            var bb; try { bb = sel.getBBox(); } catch (e) { return; }
-            if (!bb || (!bb.width && !bb.height)) return;
+            var bb = corpo(sel) && corpo(sel).prima; // terra principale: freccia al centro, non a metà strada verso le isole
+            if (!bb) return;
             var cx = bb.x + bb.width / 2;
-            // Trova il punto più alto della sagoma vicino al centro orizzontale, così la punta della
-            // freccia cade sul VERO bordo nord del Paese (non nel vuoto sopra Paesi dalla forma irregolare).
-            var tipX = cx, tipY = bb.y;
-            try {
-              var len = sel.getTotalLength();
-              if (len > 0) {
-                var band = Math.max(bb.width * 0.09, 4), bestY = bb.y + bb.height + 1, bestX = cx, step = Math.max(1.5, len / 500), found = false, pt;
-                for (var s = 0; s <= len; s += step) {
-                  pt = sel.getPointAtLength(s);
-                  if (Math.abs(pt.x - cx) < band && pt.y < bestY) { bestY = pt.y; bestX = pt.x; found = true; }
-                }
-                if (found) { tipX = bestX; tipY = bestY; }
-              }
-            } catch (e) {}
+            // Punta della freccia: dove la verticale per il centro incontra il bordo nord della terra principale
+            var tipX = cx, tipY = Infinity, pp = bb.punti;
+            for (var q = 0, n = pp.length; q < n; q += 2) {
+              var ax = pp[q], ay = pp[q + 1], bx = pp[(q + 2) % n], by = pp[(q + 3) % n];
+              if ((ax <= cx) !== (bx <= cx)) tipY = Math.min(tipY, ay + (by - ay) * (cx - ax) / (bx - ax));
+            }
+            if (tipY === Infinity) tipY = bb.y;
             var NS = "http://www.w3.org/2000/svg";
             var g = document.createElementNS(NS, "g");
             g.setAttribute("class", "wa-arrow");
             g.setAttribute("data-key", key);
-            g.setAttribute("pointer-events", "none");
+            g.setAttribute("pointer-events", "all"); // cliccabile: vale come il Paese che indica
+            var tt = document.createElementNS(NS, "title");
+            tt.textContent = sel.getAttribute("data-country-name") || "";
+            var zona = document.createElementNS(NS, "rect"); // zona sensibile un po' più larga del disegno
+            zona.setAttribute("x", -6); zona.setAttribute("y", -14); zona.setAttribute("width", 12); zona.setAttribute("height", 14);
+            zona.setAttribute("fill", "transparent");
+            g.appendChild(tt); g.appendChild(zona);
             var w = 3.5, h = 11; // freccia (triangolo): la punta coincide col bordo superiore del Paese
             var tri = document.createElementNS(NS, "path");
-            tri.setAttribute("d", "M" + (tipX - w) + " " + (tipY - h) + " L" + (tipX + w) + " " + (tipY - h) + " L" + tipX + " " + tipY + " Z");
+            tri.setAttribute("d", "M" + (-w) + " " + (-h) + " L" + w + " " + (-h) + " L0 0 Z");
+            g.setAttribute("data-x", tipX); g.setAttribute("data-y", tipY);
             tri.setAttribute("fill", "#0b4fd6"); // tutta blu, per vederla bene
             tri.setAttribute("stroke", "#0b4fd6");
             tri.setAttribute("stroke-width", "1");
@@ -553,6 +697,7 @@
             tri.setAttribute("vector-effect", "non-scaling-stroke");
             g.appendChild(tri);
             sel.parentNode.appendChild(g); // stesso gruppo dei Paesi: segue zoom e spostamenti
+            adattaScala();
           }
           // Pulsante "Immagini": ricerca di Google Immagini già pronta sui luoghi famosi del Paese.
           // PRECISA: nomi ambigui (stato USA, nome di persona, animale), resi inequivocabili.
@@ -765,7 +910,7 @@
             box.querySelector(".wa-descr").title = nome + (EN ? ": short presentation from Wikipedia" : ": breve presentazione da Wikipedia");
           }
           // Al cambio di Paese porta la mappa in vista, inquadrandola tutta col Paese evidenziato
-          var lastSel = null;
+          var lastSel = null, primaScelta = true;
           function scrollToMap() {
             var mf = document.querySelector(".map-frame");
             if (!mf) { var sv = document.querySelector("svg"); mf = sv ? sv.parentElement : null; }
@@ -777,6 +922,8 @@
             addCredit();
             addHelp();
             addPad();
+            addMondo();
+            adattaScala();
             disableHandDrag();
             var aside = document.querySelector("aside.dossier") || document.querySelector(".dossier");
             if (!aside) return;
@@ -795,7 +942,11 @@
             // le descrizioni vere (Italia, Giappone, ecc.) restano visibili.
             var noteEl = aside.querySelector(".dossier-note");
             if (noteEl) noteEl.style.display = /^Seleziona un Paese sulla mappa/.test(noteEl.textContent.trim()) ? "none" : "";
-            if (code !== lastSel) { lastSel = code; scrollToMap(); }
+            if (code !== lastSel) {
+              lastSel = code; scrollToMap();
+              // All'apertura dell'app si vede il mondo intero; poi ogni scelta avvicina la mappa
+              if (primaScelta) primaScelta = false; else chiediZoom();
+            }
             // Bandiera vera (immagine locale) sopra il nome del Paese
             var flagCode = window.__waFlag && window.__waFlag[code];
             var h2 = aside.querySelector("h2");
@@ -1071,6 +1222,18 @@
       /* Sul mare freccia normale: lo spostamento si fa con le frecce, non trascinando. Sui Paesi resta la manina. */
       .map-frame svg { cursor: default !important; }
 
+      /* "Mondo intero": torna alla vista iniziale dopo lo zoom automatico */
+      .wa-mondo { position: absolute; top: 16px; right: 16px; z-index: 6; padding: 10px 16px; border: 0; border-radius: 20px; background: #0b4fd6; color: #fff; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.2; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+      .wa-mondo[hidden] { display: none; }
+      .map-frame.wa-vicino::before { background-image: none !important; background-color: #0f1c2c; }
+      .wa-mondo:hover { background: #083ca6; }
+      .wa-mondo:focus-visible { outline: 2px solid #c9352a; outline-offset: 2px; }
+      .wa-oceano { font-size: calc(11px * var(--k, 1)); letter-spacing: calc(1px * var(--k, 1)); }
+      .wa-mare { font-size: calc(7px * var(--k, 1)); letter-spacing: calc(.3px * var(--k, 1)); }
+      .wa-arrow { cursor: pointer; }
+      .wa-arrow:hover path { fill: #083ca6; }
+      .map-crosshair line { vector-effect: non-scaling-stroke; }
+
       /* Tastierino a frecce per spostare la mappa a scatti (alternativa rapida al trascinamento) */
       .wa-pad { position: absolute; right: 14px; bottom: 48px; z-index: 6; display: grid; grid-template-columns: repeat(3, 28px); grid-template-rows: repeat(3, 28px); gap: 2px; }
       .wa-pad button { background: rgba(250,248,242,.94); color: #12253b; border: 1px solid rgba(18,37,59,.2); border-radius: 7px; font-size: 15px; line-height: 1; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.18); padding: 0; }
@@ -1091,7 +1254,7 @@
       }
     </style>
 
-    <script type="module" crossorigin src="./assets/index-DEgMUMx6.js?v=14"></script>
+    <script type="module" crossorigin src="./assets/index-DEgMUMx6.js?v=15"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-U0U4q8Jf.css?v=14" />
   </head>
   <body>
